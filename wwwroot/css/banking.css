@@ -1,0 +1,405 @@
+/* ==========================================================================
+   WM SECURE DIGITAL BANKING - DESIGN SYSTEM
+   Modern fintech palette: Deep Navy, Wealth Emerald, Crisp Slate & AI Accents
+   ========================================================================== */
+
+:root {
+    --wm-navy: #0A2540;
+    --wm-navy-dark: #06192C;
+    --wm-navy-light: #1A365D;
+    --wm-emerald: #059669;
+    --wm-emerald-light: #10B981;
+    --wm-emerald-bg: #ECFDF5;
+    --wm-slate-dark: #1E293B;
+    --wm-slate-muted: #64748B;
+    --wm-slate-light: #F8FAFC;
+    --wm-border: #E2E8F0;
+    --wm-ai-purple: #6366F1;
+    --wm-ai-purple-light: #EEF2FF;
+    --wm-gold: #D97706;
+    --wm-card-shadow: 0 4px 20px -2px rgba(10, 37, 64, 0.06), 0 2px 6px -1px rgba(10, 37, 64, 0.04);
+    --wm-hover-shadow: 0 10px 30px -5px rgba(10, 37, 64, 0.12);
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: #F8FAFC;
+    color: #1E293B;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* Navbar */
+.wm-navbar {
+    background: linear-gradient(135deg, #0A2540 0%, #06192C 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.wm-brand {
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    font-size: 1.25rem;
+    color: #FFFFFF !important;
+}
+
+.wm-brand-badge {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    color: #FFFFFF;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 4px;
+    vertical-align: middle;
+}
+
+.nav-link.wm-nav-link {
+    color: #CBD5E1 !important;
+    font-weight: 500;
+    font-size: 0.925rem;
+    padding: 0.5rem 0.9rem !important;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.nav-link.wm-nav-link:hover,
+.nav-link.wm-nav-link.active {
+    color: #FFFFFF !important;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Dashboard Sidebar */
+.wm-sidebar {
+    background: #FFFFFF;
+    border-right: 1px solid var(--wm-border);
+    min-height: calc(100vh - 70px);
+}
+
+.wm-sidebar-title {
+    font-size: 0.725rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--wm-slate-muted);
+    padding: 0 1.25rem;
+    margin-bottom: 0.6rem;
+}
+
+.wm-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1.25rem;
+    color: #475569;
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: all 0.15s ease;
+}
+
+.wm-sidebar-link:hover {
+    color: var(--wm-navy);
+    background-color: #F1F5F9;
+    border-left-color: #94A3B8;
+}
+
+.wm-sidebar-link.active {
+    color: var(--wm-navy);
+    background-color: #EEF2F6;
+    border-left-color: var(--wm-emerald);
+    font-weight: 600;
+}
+
+.wm-sidebar-link i {
+    font-size: 1.15rem;
+}
+
+/* Cards */
+.wm-card {
+    background: #FFFFFF;
+    border-radius: 12px;
+    border: 1px solid var(--wm-border);
+    box-shadow: var(--wm-card-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wm-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--wm-hover-shadow);
+}
+
+.wm-card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--wm-border);
+    padding: 1.1rem 1.4rem;
+    font-weight: 600;
+}
+
+/* Stat Cards */
+.stat-card {
+    padding: 1.35rem;
+    border-radius: 12px;
+    background: #FFFFFF;
+    border: 1px solid var(--wm-border);
+    box-shadow: var(--wm-card-shadow);
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.stat-icon-emerald {
+    background: #ECFDF5;
+    color: #059669;
+}
+
+.stat-icon-navy {
+    background: #EFF6FF;
+    color: #1D4ED8;
+}
+
+.stat-icon-purple {
+    background: #EEF2FF;
+    color: #6366F1;
+}
+
+.stat-icon-amber {
+    background: #FFFBEB;
+    color: #D97706;
+}
+
+.stat-icon-rose {
+    background: #FFE4E6;
+    color: #E11D48;
+}
+
+/* AI Assistant Panel Special Styling */
+.ai-assistant-card {
+    background: linear-gradient(180deg, #FFFFFF 0%, #FAF8FF 100%);
+    border: 1px solid #E0E7FF;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px -4px rgba(99, 102, 241, 0.12);
+    position: relative;
+    overflow: hidden;
+}
+
+.ai-assistant-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #6366F1 0%, #38BDF8 50%, #10B981 100%);
+}
+
+.ai-badge {
+    background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.ai-summary-box {
+    background: #F8FAFC;
+    border-left: 3px solid #6366F1;
+    border-radius: 6px;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.925rem;
+    color: #334155;
+    line-height: 1.5;
+}
+
+.ai-suggested-response {
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 1rem;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: #1E293B;
+    position: relative;
+}
+
+.ai-next-action-card {
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+    color: #065F46;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+}
+
+/* Sentiment Badges */
+.badge-sentiment-urgent {
+    background-color: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FCA5A5;
+}
+
+.badge-sentiment-frustrated {
+    background-color: #FFEDD5;
+    color: #9A3412;
+    border: 1px solid #FDBA74;
+}
+
+.badge-sentiment-neutral {
+    background-color: #F1F5F9;
+    color: #475569;
+    border: 1px solid #CBD5E1;
+}
+
+.badge-sentiment-positive {
+    background-color: #DCFCE7;
+    color: #166534;
+    border: 1px solid #86EFAC;
+}
+
+/* Tables */
+.wm-table {
+    margin-bottom: 0;
+}
+
+.wm-table thead th {
+    background-color: #F8FAFC;
+    color: #64748B;
+    font-weight: 600;
+    font-size: 0.775rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border-top: none;
+    border-bottom: 1px solid var(--wm-border);
+    padding: 0.85rem 1.2rem;
+}
+
+.wm-table tbody td {
+    padding: 0.95rem 1.2rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--wm-border);
+    font-size: 0.915rem;
+}
+
+.wm-table tbody tr:hover {
+    background-color: #F8FAFC;
+}
+
+/* Buttons */
+.btn-wm-primary {
+    background-color: var(--wm-navy);
+    color: #FFFFFF;
+    font-weight: 600;
+    border: 1px solid var(--wm-navy);
+    padding: 0.55rem 1.25rem;
+    border-radius: 8px;
+    transition: all 0.15s ease;
+}
+
+.btn-wm-primary:hover {
+    background-color: var(--wm-navy-light);
+    color: #FFFFFF;
+    border-color: var(--wm-navy-light);
+}
+
+.btn-wm-emerald {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    color: #FFFFFF;
+    font-weight: 600;
+    border: none;
+    padding: 0.55rem 1.25rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+    transition: all 0.15s ease;
+}
+
+.btn-wm-emerald:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 10px rgba(5, 150, 105, 0.35);
+}
+
+/* Footer */
+.wm-footer {
+    background-color: #FFFFFF;
+    border-top: 1px solid var(--wm-border);
+    padding: 1.5rem 0;
+    font-size: 0.85rem;
+    color: var(--wm-slate-muted);
+}
+
+/* ==========================================================================
+   AT A GLANCE GRID (Modern Fintech Cards)
+   ========================================================================== */
+.at-a-glance-section {
+    background-color: #0A111F;
+    color: #FFFFFF;
+}
+
+.at-a-glance-card {
+    background: #111C2E;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 1.25rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.at-a-glance-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.at-a-glance-img-box {
+    width: 100%;
+    height: 130px;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.at-a-glance-stat {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.5px;
+}
+
+.at-a-glance-desc {
+    font-size: 0.875rem;
+    color: #94A3B8;
+    line-height: 1.45;
+    margin-bottom: 0;
+}

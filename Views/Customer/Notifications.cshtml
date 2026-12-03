@@ -1,0 +1,99 @@
+@model List<CustomerNotification>
+@{
+    ViewData["Title"] = "Customer Notifications & Security Alerts";
+}
+
+<div class="container-fluid px-0">
+    <div class="row g-0">
+        <div class="col-lg-3 col-xl-2">
+            <partial name="_CustomerSidebar" model="@("Notifications")" />
+        </div>
+
+        <div class="col-lg-9 col-xl-10 p-4 p-lg-5">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+                <div>
+                    <h2 class="fw-bold mb-1">Notifications & Activity Alerts</h2>
+                    <div class="text-muted small">Stay updated on account events, application decisions, and security alerts.</div>
+                </div>
+                <div class="small text-muted">
+                    Total: <strong class="text-dark">@Model.Count</strong> alerts (@Model.Count(n => !n.IsRead) unread)
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="d-flex flex-column gap-3">
+                        @if (Model.Any())
+                        {
+                            @foreach (var note in Model)
+                            {
+                                <div class="wm-card p-3 @(!note.IsRead ? "border-start border-4 border-primary bg-white shadow-sm" : "bg-light")">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <div class="d-flex align-items-start gap-3">
+                                            <div class="stat-icon p-2" style="width:40px; height:40px;">
+                                                @switch (note.Type)
+                                                {
+                                                    case NotificationType.Security:
+                                                        <i class="bi bi-shield-exclamation text-danger fs-5"></i>
+                                                        break;
+                                                    case NotificationType.Kyc:
+                                                        <i class="bi bi-shield-check text-success fs-5"></i>
+                                                        break;
+                                                    case NotificationType.Transaction:
+                                                        <i class="bi bi-credit-card-2-front text-primary fs-5"></i>
+                                                        break;
+                                                    default:
+                                                        <i class="bi bi-bell text-secondary fs-5"></i>
+                                                        break;
+                                                }
+                                            </div>
+                                            <div>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <h6 class="fw-bold mb-0 @(!note.IsRead ? "text-dark" : "text-secondary")">@note.Title</h6>
+                                                    @if (!note.IsRead)
+                                                    {
+                                                        <span class="badge bg-primary-subtle text-primary" style="font-size: 0.65rem;">New</span>
+                                                    }
+                                                </div>
+                                                <p class="mb-1 text-muted small mt-1">@note.Message</p>
+                                                <div class="text-muted" style="font-size: 0.75rem;">
+                                                    <i class="bi bi-clock me-1"></i> @note.CreatedAt.ToString("MMM dd, yyyy - hh:mm tt")
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex align-items-center gap-2">
+                                            @if (!string.IsNullOrEmpty(note.ActionUrl))
+                                            {
+                                                <a href="@note.ActionUrl" class="btn btn-sm btn-outline-primary py-1 px-2 small">
+                                                    View Details
+                                                </a>
+                                            }
+                                            @if (!note.IsRead)
+                                            {
+                                                <form asp-action="MarkNotificationRead" asp-route-id="@note.Id" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-light border py-1 px-2" title="Mark as read">
+                                                        <i class="bi bi-check2"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="wm-card p-5 text-center text-muted">
+                                <i class="bi bi-bell-slash fs-1 text-secondary mb-2 d-block"></i>
+                                <h5 class="fw-bold text-dark">No Notifications</h5>
+                                <p class="small mb-0">Your notification inbox is clean and up to date.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,145 @@
+@model AiAssistantPlaygroundViewModel
+@{
+    ViewData["Title"] = "SHREEAI Assistant Workbench & Simulation";
+}
+
+<div class="container-fluid px-0">
+    <div class="row g-0">
+        <div class="col-lg-3 col-xl-2">
+            <partial name="_SupportSidebar" model="@("AiAssistant")" />
+        </div>
+
+        <div class="col-lg-9 col-xl-10 p-4 p-lg-5">
+            <div class="mb-4 pb-3 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <h2 class="fw-bold mb-0">SHREEAI Assistant Workbench</h2>
+                    <span class="ai-badge"><i class="bi bi-robot"></i> SHREEAI Intelligence</span>
+                </div>
+                <div class="text-muted small mt-1">
+                    Simulate customer inquiry triage, sentiment classification, response draft generation, and next-best-action formulation with SHREEAI.
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Input Query Simulation -->
+                <div class="col-lg-5">
+                    <div class="wm-card p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-terminal-fill text-primary me-2"></i>Inquiry Simulator</h5>
+                        <p class="text-muted small mb-3">
+                            Test how SHREEAI analyzes customer communications and generates triage recommendations.
+                        </p>
+
+                        <form asp-action="AnalyzeCustomQuery" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label asp-for="SampleScenario" class="form-label fw-semibold small">Inquiry Subject / Topic</label>
+                                <input asp-for="SampleScenario" class="form-control" placeholder="e.g. Card declined at ATM while traveling" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="CustomerQuery" class="form-label fw-semibold small">Customer Message Body</label>
+                                <textarea asp-for="CustomerQuery" class="form-control" rows="5" placeholder="Enter customer complaint or message text..."></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="text-muted small mb-2 fw-semibold">Or Load Preset Banking Scenarios:</div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-sm btn-light border" onclick="loadScenario('Unauthorized charge on credit card', 'I noticed a charge of $1,200 from an online gambling portal which I definitely did not authorize. Please freeze my card immediately!')">
+                                        Fraud Alert
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-light border" onclick="loadScenario('Loan interest rate query', 'Hi, I would like to inquire about the current interest rates for a commercial growth loan for my business.')">
+                                        Loan Inquiry
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-light border" onclick="loadScenario('SWIFT Wire Transfer Followup', 'I sent $25,000 to my supplier in London yesterday, could you please provide the MT103 confirmation?')">
+                                        Wire Transfer
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-wm-primary w-100">
+                                <i class="bi bi-cpu me-1"></i> Run SHREEAI Analysis
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- AI Output Display -->
+                <div class="col-lg-7">
+                    <div class="ai-assistant-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                            <div>
+                                <h5 class="fw-bold mb-0">SHREEAI Intelligence Output</h5>
+                                <div class="text-muted" style="font-size: 0.75rem;">
+                                    Engine: @(Model.Result?.ModelEngine ?? "SHREEAI (Amazon Bedrock Claude 3 / Intelligent Engine)")
+                                </div>
+                            </div>
+                            <span class="badge bg-success-subtle text-success">
+                                Confidence: @((Model.Result?.ConfidenceScore ?? 0.94) * 100)%
+                            </span>
+                        </div>
+
+                        <!-- 1. Ticket Summary -->
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-uppercase small text-primary mb-2">1. Ticket Summary</h6>
+                            <div class="ai-summary-box">
+                                @(Model.Result?.Summary ?? "Submit an inquiry to run analysis.")
+                            </div>
+                        </div>
+
+                        <!-- 2. Customer Sentiment -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold text-uppercase small text-primary mb-0">2. Customer Sentiment Assessment</h6>
+                                @if (Model.Result != null)
+                                {
+                                    <span class="badge badge-sentiment-@Model.Result.Sentiment.ToString().ToLower()">
+                                        @Model.Result.Sentiment Sentiment (@Model.Result.SentimentScore / 100)
+                                    </span>
+                                }
+                            </div>
+                            <div class="progress" style="height: 10px;">
+                                <div class="progress-bar bg-info" role="progressbar" style="width: @(Model.Result?.SentimentScore ?? 50)%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Suggested Response -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold text-uppercase small text-primary mb-0">3. Suggested Response</h6>
+                                <button type="button" id="btnCopySuggestedResponse" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.75rem;">
+                                    <i class="bi bi-clipboard me-1"></i> Copy
+                                </button>
+                            </div>
+                            <div class="ai-suggested-response" id="suggestedResponseText">
+                                @(Model.Result?.SuggestedResponse ?? "Suggested response will be formulated here.")
+                            </div>
+                        </div>
+
+                        <!-- 4. Next Best Action -->
+                        <div class="mb-3">
+                            <h6 class="fw-bold text-uppercase small text-primary mb-2">4. Next Best Action Recommendation</h6>
+                            <div class="ai-next-action-card">
+                                <i class="bi bi-arrow-right-circle-fill fs-5 mt-1 text-success flex-shrink-0"></i>
+                                <div>
+                                    <div class="fw-bold small text-dark mb-1">Prescribed Action:</div>
+                                    <div style="font-size: 0.885rem;">
+                                        @(Model.Result?.NextBestAction ?? "Review account history and dispatch guidance.")
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function loadScenario(subject, query) {
+            document.getElementById('SampleScenario').value = subject;
+            document.getElementById('CustomerQuery').value = query;
+        }
+    </script>
+}

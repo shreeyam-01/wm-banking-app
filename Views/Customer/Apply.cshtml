@@ -1,0 +1,115 @@
+@model ApplyProductViewModel
+@{
+    ViewData["Title"] = "Apply for " + (Model.Product?.Name ?? "Banking Product");
+}
+
+<div class="container-fluid px-0">
+    <div class="row g-0">
+        <div class="col-lg-3 col-xl-2">
+            <partial name="_CustomerSidebar" model="@("Products")" />
+        </div>
+
+        <div class="col-lg-9 col-xl-10 p-4 p-lg-5">
+            <div class="mb-4 pb-3 border-bottom">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb small">
+                        <li class="breadcrumb-item"><a asp-action="Products">Products</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Application</li>
+                    </ol>
+                </nav>
+                <h2 class="fw-bold mb-1">Product Application</h2>
+                <div class="text-muted small">Complete the credit or account origination form below.</div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="wm-card p-4">
+                        <form asp-action="Apply" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" asp-for="ProductId" />
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                            <div class="mb-3">
+                                <label asp-for="RequestedAmount" class="form-label fw-semibold small"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">$</span>
+                                    <input asp-for="RequestedAmount" class="form-control" />
+                                </div>
+                                <span asp-validation-for="RequestedAmount" class="text-danger small"></span>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-sm-6">
+                                    <label asp-for="EmploymentStatus" class="form-label fw-semibold small"></label>
+                                    <select asp-for="EmploymentStatus" class="form-select">
+                                        <option value="Employed">Full-time Employed</option>
+                                        <option value="SelfEmployed">Self-Employed / Business Owner</option>
+                                        <option value="Retired">Retired</option>
+                                        <option value="Executive">Corporate Executive / Partner</option>
+                                    </select>
+                                    <span asp-validation-for="EmploymentStatus" class="text-danger small"></span>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label asp-for="AnnualIncome" class="form-label fw-semibold small"></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light">$</span>
+                                        <input asp-for="AnnualIncome" class="form-control" />
+                                    </div>
+                                    <span asp-validation-for="AnnualIncome" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="Purpose" class="form-label fw-semibold small"></label>
+                                <textarea asp-for="Purpose" class="form-control" rows="3" placeholder="Briefly describe the purpose of this application (e.g. personal liquidity, home renovation, fixed yield allocation)..."></textarea>
+                                <span asp-validation-for="Purpose" class="text-danger small"></span>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-wm-emerald">
+                                    <i class="bi bi-send-check me-1"></i> Submit Application
+                                </button>
+                                <a asp-action="Products" class="btn btn-outline-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    @if (Model.Product != null)
+                    {
+                        <div class="wm-card p-4">
+                            <span class="badge bg-primary mb-2">Selected Product</span>
+                            <h5 class="fw-bold">@Model.Product.Name</h5>
+                            <p class="text-muted small">@Model.Product.Description</p>
+
+                            <div class="p-3 bg-light rounded-3 mb-3 small">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-muted">Rate / Yield:</span>
+                                    <strong class="text-success">@Model.Product.InterestRate.ToString("0.00")%</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-muted">Minimum Required:</span>
+                                    <strong>$@Model.Product.MinimumDeposit.ToString("N0")</strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted">Maximum Facility:</span>
+                                    <strong>$@Model.Product.MaxLimit.ToString("N0")</strong>
+                                </div>
+                            </div>
+
+                            <div class="small text-muted">
+                                <i class="bi bi-info-circle text-primary me-1"></i>
+                                Applications are evaluated using automated risk underwriting. Approvals are typically communicated within 24 hours.
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

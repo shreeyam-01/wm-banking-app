@@ -1,0 +1,240 @@
+@model List<BankingProduct>
+@{
+    ViewData["Title"] = "Secure Digital Banking & AI Agent Platform";
+}
+
+<!-- Hero Section -->
+<section class="py-5" style="background: linear-gradient(135deg, #0A2540 0%, #0F3963 100%); color: white;">
+    <div class="container py-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-white bg-opacity-10 text-light border border-white border-opacity-15 mb-3 small">
+                    <i class="bi bi-shield-check text-info"></i>
+                    <span>Secure Digital Banking Platform &bull; Client First</span>
+                </div>
+                <h1 class="display-4 fw-bold lh-sm mb-3">
+                    Next-Generation Digital Banking with <span class="text-info">SHREEAI</span>
+                </h1>
+                <p class="lead text-light text-opacity-75 mb-4">
+                    Comprehensive digital wealth management, instant intra-bank money transfers, and real-time AI-assisted support tailored for your financial journey.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="Customer" asp-action="Dashboard" class="btn btn-wm-emerald btn-lg px-4">
+                        <i class="bi bi-wallet2 me-2"></i> Customer Portal
+                    </a>
+                    <a asp-controller="Support" asp-action="Dashboard" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-headset me-2"></i> Support Agent Desk
+                    </a>
+                    <a href="#demoAccounts" class="btn btn-link text-info text-decoration-none d-flex align-items-center">
+                        <i class="bi bi-key me-1"></i> Quick Demo Logins <i class="bi bi-arrow-down-short"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card bg-white text-dark shadow-lg border-0 rounded-4 p-4 text-center">
+                    <div class="mb-3 d-flex justify-content-center">
+                        <img src="~/images/namaste.png" alt="Namaste Greeting" class="img-fluid" style="max-height: 175px; object-fit: contain;" />
+                    </div>
+                    <h4 class="fw-bold text-dark mb-1">Namaste &bull; Welcome</h4>
+                    <p class="text-muted small mb-3">
+                        Warm greetings from WM Digital Banking. Empowered by SHREEAI for intelligent, 24/7 client care.
+                    </p>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        <span class="badge bg-light text-dark border px-3 py-2 small">
+                            <i class="bi bi-shield-check text-success me-1"></i> Bank-Grade 256-Bit
+                        </span>
+                        <span class="badge bg-light text-dark border px-3 py-2 small">
+                            <i class="bi bi-robot text-primary me-1"></i> SHREEAI Active
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Demo Accounts Switcher -->
+<section class="py-4 bg-light border-bottom" id="demoAccounts">
+    <div class="container">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-4">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-lightning-charge-fill text-warning fs-4"></i>
+                    <div>
+                        <div class="fw-bold">Fast Access Demo</div>
+                        <small class="text-muted">Instant role-based access with pre-seeded data</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                    <form asp-controller="Account" asp-action="QuickDemoLogin" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="email" value="shreeyam@wmbanking.com" />
+                        <button type="submit" class="btn btn-outline-dark btn-sm">
+                            <i class="bi bi-person-fill text-primary me-1"></i> Shreeyam Acharya
+                        </button>
+                    </form>
+
+                    <form asp-controller="Account" asp-action="QuickDemoLogin" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="email" value="himal@wmbanking.com" />
+                        <button type="submit" class="btn btn-outline-dark btn-sm">
+                            <i class="bi bi-person-fill text-success me-1"></i> Himal Everest
+                        </button>
+                    </form>
+
+                    <form asp-controller="Account" asp-action="QuickDemoLogin" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="email" value="nadi@wmbanking.com" />
+                        <button type="submit" class="btn btn-outline-dark btn-sm">
+                            <i class="bi bi-person-fill text-info me-1"></i> Nadi Karnali
+                        </button>
+                    </form>
+
+                    <form asp-controller="Account" asp-action="QuickDemoLogin" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="email" value="taal@wmbanking.com" />
+                        <button type="submit" class="btn btn-outline-dark btn-sm">
+                            <i class="bi bi-person-fill text-secondary me-1"></i> Taal Phewa
+                        </button>
+                    </form>
+
+                    <form asp-controller="Account" asp-action="QuickDemoLogin" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="email" value="shree-support@wmbanking.com" />
+                        <button type="submit" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-headset text-warning me-1"></i> SHREE-SUPPORT
+                        </button>
+                    </form>
+
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-secondary btn-sm">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Manual Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- At a Glance Section (Modern Minimal Grid) -->
+<section class="py-5 at-a-glance-section">
+    <div class="container py-2">
+        <h2 class="fw-bold text-center mb-5 text-white">WM Banking at a glance</h2>
+
+        <div class="row g-4">
+            <!-- Card 1: 100% Instant Transfers -->
+            <div class="col-lg-3 col-sm-6">
+                <div class="at-a-glance-card">
+                    <div class="at-a-glance-img-box" style="background: linear-gradient(135deg, #0F2B48 0%, #17426E 100%);">
+                        <div class="text-center text-white">
+                            <i class="bi bi-arrow-left-right fs-1 text-info mb-1 d-block"></i>
+                            <span class="badge bg-white bg-opacity-10 text-light border border-white border-opacity-10" style="font-size: 0.7rem;">Real-Time Settlement</span>
+                        </div>
+                    </div>
+                    <div class="at-a-glance-stat">100%</div>
+                    <p class="at-a-glance-desc">
+                        Instant intra-bank transfers with verified double-entry ledger balance updates.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Card 2: SHREEAI -->
+            <div class="col-lg-3 col-sm-6">
+                <div class="at-a-glance-card">
+                    <div class="at-a-glance-img-box" style="background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%);">
+                        <div class="text-center text-white">
+                            <i class="bi bi-robot fs-1 text-warning mb-1 d-block"></i>
+                            <span class="badge bg-white bg-opacity-10 text-light border border-white border-opacity-10" style="font-size: 0.7rem;">Bedrock &amp; Claude 3</span>
+                        </div>
+                    </div>
+                    <div class="at-a-glance-stat">SHREEAI</div>
+                    <p class="at-a-glance-desc">
+                        24/7 intelligent ticket summarization, customer sentiment, and next-best actions.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Card 3: 256-Bit Security & S3 -->
+            <div class="col-lg-3 col-sm-6">
+                <div class="at-a-glance-card">
+                    <div class="at-a-glance-img-box" style="background: linear-gradient(135deg, #064E3B 0%, #065F46 100%);">
+                        <div class="text-center text-white">
+                            <i class="bi bi-shield-lock-fill fs-1 text-emerald-light mb-1 d-block"></i>
+                            <span class="badge bg-white bg-opacity-10 text-light border border-white border-opacity-10" style="font-size: 0.7rem;">Amazon S3 Vault</span>
+                        </div>
+                    </div>
+                    <div class="at-a-glance-stat">256-Bit</div>
+                    <p class="at-a-glance-desc">
+                        Hardware-grade encryption with presigned S3 compliance document vaults.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Card 4: 99.99% Cloud Resilience -->
+            <div class="col-lg-3 col-sm-6">
+                <div class="at-a-glance-card">
+                    <div class="at-a-glance-img-box" style="background: linear-gradient(135deg, #1E293B 0%, #334155 100%);">
+                        <div class="text-center text-white">
+                            <i class="bi bi-cloud-check-fill fs-1 text-primary mb-1 d-block"></i>
+                            <span class="badge bg-white bg-opacity-10 text-light border border-white border-opacity-10" style="font-size: 0.7rem;">Cloud Architecture</span>
+                        </div>
+                    </div>
+                    <div class="at-a-glance-stat">99.99%</div>
+                    <p class="at-a-glance-desc">
+                        Cloud-native resilience with automated graceful offline service failovers.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Banking Products Showcase (Clean & Streamlined) -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Digital Banking Solutions</h2>
+                <p class="text-muted small mb-0">Competitive rates, flexible terms, and transparent fees for all accounts.</p>
+            </div>
+            <a asp-controller="Customer" asp-action="Products" class="btn btn-outline-dark btn-sm">
+                View All Products <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var product in Model.Take(3))
+            {
+                <div class="col-md-4">
+                    <div class="wm-card wm-card-hover h-100 d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="fw-bold mb-0">@product.Name</h5>
+                            @if (!string.IsNullOrWhiteSpace(product.BadgeText))
+                            {
+                                <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">@product.BadgeText</span>
+                            }
+                        </div>
+                        <p class="text-muted small flex-grow-1 mb-3">@product.Description</p>
+                        
+                        <div class="bg-light p-3 rounded-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="small text-muted">Annual Rate:</span>
+                                <span class="fw-bold text-success fs-5">@product.InterestRate.ToString("0.00")% APY</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-1">
+                                <span class="small text-muted">Min Deposit:</span>
+                                <span class="small fw-semibold">$@product.MinimumDeposit.ToString("N0")</span>
+                            </div>
+                        </div>
+
+                        <a asp-controller="Customer" asp-action="Apply" asp-route-id="@product.Id" class="btn btn-wm-primary w-100 mt-auto">
+                            Apply Now
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

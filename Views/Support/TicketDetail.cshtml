@@ -1,0 +1,390 @@
+@model TicketDetailViewModel
+@{
+    ViewData["Title"] = Model.Ticket != null
+        ? $"Ticket {Model.Ticket.TicketNumber} - SHREEAI Triage Panel"
+        : "Ticket Queue Empty - SHREEAI Triage Panel";
+}
+
+<div class="container-fluid px-0">
+    <div class="row g-0">
+        <div class="col-lg-3 col-xl-2">
+            <partial name="_SupportSidebar" model="@("Tickets")" />
+        </div>
+
+        <div class="col-lg-9 col-xl-10 p-4 p-lg-5">
+            @if (Model.Ticket == null)
+            {
+                <div class="wm-card p-5 text-center text-muted my-4">
+                    <i class="bi bi-inbox fs-1 text-secondary mb-3 d-block"></i>
+                    <h4 class="fw-bold text-dark">No active tickets submitted yet</h4>
+                    <p class="small mb-4">Customer inquiries, KYC reviews, and product applications will appear here once submitted through the Customer Portal.</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <a asp-action="Dashboard" class="btn btn-wm-primary btn-sm">Back to Dashboard</a>
+                        <a asp-action="Tickets" class="btn btn-outline-secondary btn-sm">View Ticket Queue</a>
+                    </div>
+                </div>
+            }
+            else
+            {
+            <!-- Header and Navigation -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb small mb-1">
+                            <li class="breadcrumb-item"><a asp-action="Tickets">Tickets</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">@Model.Ticket.TicketNumber</li>
+                        </ol>
+                    </nav>
+                    <div class="d-flex align-items-center gap-2">
+                        <h2 class="fw-bold mb-0">Ticket @Model.Ticket.TicketNumber</h2>
+                        @switch (Model.Ticket.Priority)
+                        {
+                            case TicketPriority.Critical:
+                                <span class="badge bg-danger">Critical Priority</span>
+                                break;
+                            case TicketPriority.High:
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">High Priority</span>
+                                break;
+                            case TicketPriority.Medium:
+                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Medium Priority</span>
+                                break;
+                            default:
+                                <span class="badge bg-light text-secondary border">Low Priority</span>
+                                break;
+                        }
+
+                        @switch (Model.Ticket.Status)
+                        {
+                            case TicketStatus.Open:
+                                <span class="badge bg-info-subtle text-info">Status: Open</span>
+                                break;
+                            case TicketStatus.InProgress:
+                                <span class="badge bg-warning-subtle text-warning">Status: In Progress</span>
+                                break;
+                            case TicketStatus.Resolved:
+                                <span class="badge bg-success-subtle text-success">Status: Resolved</span>
+                                break;
+                            default:
+                                <span class="badge bg-secondary">Status: @Model.Ticket.Status</span>
+                                break;
+                        }
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <form asp-action="UpdateStatus" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Ticket.Id" />
+                        @if (Model.Ticket.Status != TicketStatus.InProgress && Model.Ticket.Status != TicketStatus.Resolved)
+                        {
+                            <input type="hidden" name="status" value="@TicketStatus.InProgress" />
+                            <button type="submit" class="btn btn-warning btn-sm">
+                                <i class="bi bi-play-circle me-1"></i> Mark In Progress
+                            </button>
+                        }
+                        else if (Model.Ticket.Status != TicketStatus.Resolved)
+                        {
+                            <input type="hidden" name="status" value="@TicketStatus.Resolved" />
+                            <button type="submit" class="btn btn-success btn-sm">
+                                <i class="bi bi-check-circle me-1"></i> Mark Resolved
+                            </button>
+                        }
+                    </form>
+                    <a asp-action="Tickets" class="btn btn-outline-secondary btn-sm">Back to Queue</a>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Left Column: Customer Inquiry & Details -->
+                <div class="col-lg-6">
+                    <!-- Ticket Subject & Customer Inquiry -->
+                    <div class="wm-card p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="badge bg-dark">Category: @Model.Ticket.Category</span>
+                            <span class="text-muted small"><i class="bi bi-clock me-1"></i>@Model.Ticket.CreatedAt.ToString("MMM dd, yyyy - hh:mm tt")</span>
+                        </div>
+
+                        <h4 class="fw-bold mb-3">@Model.Ticket.Subject</h4>
+
+                        <div class="p-3 bg-light rounded-3 mb-4">
+                            <div class="small fw-bold text-muted mb-1 text-uppercase">Customer Inquiry Description:</div>
+                            <p class="mb-0 text-dark" style="font-size: 0.95rem; line-height: 1.6;">
+                                @Model.Ticket.Description
+                            </p>
+                        </div>
+
+                        <!-- Customer Profile Snapshot -->
+                        <div class="p-3 rounded-3 border bg-white small mb-3">
+                            <div class="fw-bold text-muted text-uppercase mb-2" style="font-size: 0.725rem;">Customer Profile Context</div>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <div class="text-muted">Client Name:</div>
+                                    <div class="fw-bold text-dark">@Model.Ticket.CustomerName</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted">Tier Status:</div>
+                                    <div class="badge bg-primary-subtle text-primary">@Model.Ticket.CustomerTier</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted">Customer ID:</div>
+                                    <div class="font-monospace fw-semibold">@Model.Ticket.CustomerId</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted">Email Contact:</div>
+                                    <div class="text-truncate">@Model.Ticket.CustomerEmail</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Amazon S3 Stored KYC Verification Documents -->
+                        <div class="p-3 rounded-3 border bg-white small mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="fw-bold text-muted text-uppercase" style="font-size: 0.725rem;">
+                                    <i class="bi bi-shield-check text-success me-1"></i> Amazon S3 KYC Documents
+                                </div>
+                                <span class="badge bg-primary-subtle text-primary" style="font-size: 0.65rem;">15-Min Presigned Link</span>
+                            </div>
+
+                            @if (Model.CustomerKycDocuments != null && Model.CustomerKycDocuments.Any())
+                            {
+                                <div class="d-flex flex-column gap-2">
+                                    @foreach (var kycView in Model.CustomerKycDocuments)
+                                    {
+                                        <div class="p-2 rounded bg-light border d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <div class="fw-semibold text-dark">
+                                                    <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>
+                                                    @kycView.Document.DocumentType: @kycView.Document.FileName
+                                                </div>
+                                                <div class="text-muted" style="font-size: 0.72rem;">
+                                                    Bucket: @kycView.Document.S3BucketName &bull; Status: @kycView.Document.Status
+                                                </div>
+                                            </div>
+                                            @if (!string.IsNullOrEmpty(kycView.PresignedUrl))
+                                            {
+                                                <a href="@kycView.PresignedUrl" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.75rem;">
+                                                    <i class="bi bi-box-arrow-up-right me-1"></i> View S3 File
+                                                </a>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-muted" style="font-size: 0.8rem;">
+                                    No KYC documents uploaded by this customer yet.
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Customer Banking & Product Applications (Customer 360) -->
+                        <div class="p-3 rounded-3 border bg-white small">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="fw-bold text-muted text-uppercase" style="font-size: 0.725rem;">
+                                    <i class="bi bi-briefcase-fill text-primary me-1"></i> Customer Product Applications
+                                </div>
+                                <span class="badge bg-primary-subtle text-primary" style="font-size: 0.65rem;">
+                                    @(Model.CustomerApplications?.Count ?? 0) On File
+                                </span>
+                            </div>
+
+                            @if (Model.CustomerApplications != null && Model.CustomerApplications.Any())
+                            {
+                                <div class="d-flex flex-column gap-2">
+                                    @foreach (var app in Model.CustomerApplications)
+                                    {
+                                        <div class="p-2 rounded bg-light border">
+                                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                                <div>
+                                                    <span class="fw-bold text-dark">
+                                                        @(app.Product?.Name ?? "Banking Product")
+                                                    </span>
+                                                    <span class="badge bg-white text-secondary border ms-1 font-monospace" style="font-size: 0.68rem;">
+                                                        @app.ApplicationNumber
+                                                    </span>
+                                                </div>
+                                                @switch (app.Status)
+                                                {
+                                                    case ApplicationStatus.Approved:
+                                                        <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.68rem;">Approved</span>
+                                                        break;
+                                                    case ApplicationStatus.Rejected:
+                                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 0.68rem;">Rejected</span>
+                                                        break;
+                                                    case ApplicationStatus.UnderReview:
+                                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle" style="font-size: 0.68rem;">Under Review</span>
+                                                        break;
+                                                    default:
+                                                        <span class="badge bg-info-subtle text-info border border-info-subtle" style="font-size: 0.68rem;">Submitted</span>
+                                                        break;
+                                                }
+                                            </div>
+                                            <div class="d-flex justify-content-between text-muted" style="font-size: 0.72rem;">
+                                                <span>
+                                                    <i class="bi bi-cash-stack text-success me-1"></i>Amount: <strong class="text-dark">@app.RequestedAmount.ToString("C")</strong>
+                                                </span>
+                                                <span>
+                                                    <i class="bi bi-calendar3 me-1"></i>@app.ApplicationDate.ToString("MMM dd, yyyy")
+                                                </span>
+                                            </div>
+                                            @if (!string.IsNullOrWhiteSpace(app.Purpose))
+                                            {
+                                                <div class="text-muted mt-1 text-truncate" style="font-size: 0.7rem;">
+                                                    <span class="fw-semibold text-secondary">Purpose:</span> @app.Purpose
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-muted" style="font-size: 0.8rem;">
+                                    No product applications on file for this customer yet.
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Human Agent Reply Composer -->
+                    <div class="wm-card p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-reply-fill text-primary me-2"></i>Agent Response Composer</h5>
+                        <form asp-action="SendReply" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="ticketId" value="@Model.Ticket.Id" />
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Message to Client (@Model.Ticket.CustomerEmail)</label>
+                                <textarea name="replyMessage" id="agentReplyBox" class="form-control" rows="5" placeholder="Draft your customer response or click 'Copy to Clipboard' on the SHREEAI suggested response...">@(Model.AiAnalysis?.SuggestedResponse)</textarea>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted small"><i class="bi bi-envelope text-success me-1"></i>Amazon SES Live Notification Channel</span>
+                                <button type="submit" class="btn btn-wm-primary btn-sm">
+                                    <i class="bi bi-send me-1"></i> Send Reply via Amazon SES
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right Column: AI Assistant Panel -->
+                <div class="col-lg-6">
+                    <div class="ai-assistant-card p-4">
+                        <!-- AI Header -->
+                        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="p-2 rounded-circle bg-primary bg-opacity-10 text-primary">
+                                    <i class="bi bi-robot fs-4"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-0">SHREEAI Intelligence</h5>
+                                    <div class="text-muted" style="font-size: 0.75rem;">
+                                        @(Model.AiAnalysis?.ModelEngine ?? "SHREEAI &bull; Amazon Bedrock Claude 3")
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="ai-badge">
+                                <i class="bi bi-stars"></i> Confidence: @((Model.AiAnalysis?.ConfidenceScore ?? 0.95) * 100)%
+                            </span>
+                        </div>
+
+                        <!-- 1. Ticket Summary -->
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <i class="bi bi-file-text-fill text-primary"></i>
+                                <h6 class="fw-bold mb-0 small text-uppercase">1. Ticket Summary</h6>
+                            </div>
+                            <div class="ai-summary-box">
+                                @(Model.AiAnalysis?.Summary ?? "Automated ticket summarization is generating...")
+                            </div>
+                        </div>
+
+                        <!-- 2. Customer Sentiment -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-heart-pulse-fill text-danger"></i>
+                                    <h6 class="fw-bold mb-0 small text-uppercase">2. Customer Sentiment</h6>
+                                </div>
+                                <div>
+                                    @if (Model.AiAnalysis != null)
+                                    {
+                                        @switch (Model.AiAnalysis.Sentiment)
+                                        {
+                                            case SentimentType.Urgent:
+                                                <span class="badge badge-sentiment-urgent"><i class="bi bi-fire me-1"></i> Urgent Sentiment</span>
+                                                break;
+                                            case SentimentType.Frustrated:
+                                                <span class="badge badge-sentiment-frustrated"><i class="bi bi-emoji-frown me-1"></i> Frustrated Sentiment</span>
+                                                break;
+                                            case SentimentType.Positive:
+                                                <span class="badge badge-sentiment-positive"><i class="bi bi-emoji-smile me-1"></i> Positive Sentiment</span>
+                                                break;
+                                            default:
+                                                <span class="badge badge-sentiment-neutral"><i class="bi bi-emoji-neutral me-1"></i> Neutral Sentiment</span>
+                                                break;
+                                        }
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="p-3 bg-light rounded-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-1 small">
+                                    <span class="text-muted">Sentiment Score Index (0 = Highly Negative, 100 = Highly Positive):</span>
+                                    <strong class="text-dark">@(Model.AiAnalysis?.SentimentScore ?? 50) / 100</strong>
+                                </div>
+                                <div class="progress" style="height: 10px;">
+                                    @{
+                                        int score = Model.AiAnalysis?.SentimentScore ?? 50;
+                                        string progressClass = score < 25 ? "bg-danger" : score < 50 ? "bg-warning" : score < 75 ? "bg-info" : "bg-success";
+                                    }
+                                    <div class="progress-bar @progressClass" role="progressbar" style="width: @score%;" aria-valuenow="@score" aria-valuemin="0" aria-valuemull="100"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Suggested Response -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-chat-quote-fill text-indigo" style="color: var(--wm-ai-purple);"></i>
+                                    <h6 class="fw-bold mb-0 small text-uppercase">3. Suggested Response</h6>
+                                </div>
+                                <button type="button" id="btnCopySuggestedResponse" class="btn btn-outline-primary btn-sm py-1 px-2" style="font-size: 0.75rem;">
+                                    <i class="bi bi-clipboard me-1"></i> Copy to Clipboard
+                                </button>
+                            </div>
+                            <div class="ai-suggested-response" id="suggestedResponseText">
+                                @(Model.AiAnalysis?.SuggestedResponse ?? "AI response draft is generating...")
+                            </div>
+                        </div>
+
+                        <!-- 4. Next Best Action -->
+                        <div class="mb-3">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <i class="bi bi-lightning-charge-fill text-success"></i>
+                                <h6 class="fw-bold mb-0 small text-uppercase">4. Next Best Action</h6>
+                            </div>
+                            <div class="ai-next-action-card">
+                                <i class="bi bi-arrow-right-circle-fill fs-5 mt-1 text-success flex-shrink-0"></i>
+                                <div>
+                                    <div class="fw-bold small text-dark mb-1">Recommended Banking Workflow:</div>
+                                    <div style="font-size: 0.885rem;">
+                                        @(Model.AiAnalysis?.NextBestAction ?? "Review transaction ledger and proceed with standard verification.")
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Model Disclaimer -->
+                        <div class="pt-3 border-top text-muted" style="font-size: 0.725rem;">
+                            <i class="bi bi-shield-check text-success me-1"></i>
+                            <strong>Cloud Integration:</strong> Powered by Amazon Bedrock (Claude 3) with intelligent deterministic fallback. S3 documents use presigned token authorizations.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</div>

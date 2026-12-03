@@ -1,0 +1,158 @@
+@model KycUploadViewModel
+@{
+    ViewData["Title"] = "KYC Compliance & Identity Documents";
+    var existingDocs = ViewBag.Documents as List<KycDocument> ?? new List<KycDocument>();
+}
+
+<div class="container-fluid px-0">
+    <div class="row g-0">
+        <div class="col-lg-3 col-xl-2">
+            <partial name="_CustomerSidebar" model="@("Kyc")" />
+        </div>
+
+        <div class="col-lg-9 col-xl-10 p-4 p-lg-5">
+            <div class="mb-4 pb-3 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <h2 class="fw-bold mb-0">KYC Documents & Identity Verification</h2>
+                    <span class="badge bg-primary-subtle text-primary">Compliance Portal</span>
+                </div>
+                <div class="text-muted small mt-1">
+                    Upload official identity documents for regulatory compliance. Files are scheduled for encrypted Amazon S3 vault archival.
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Upload Form -->
+                <div class="col-lg-5">
+                    <div class="wm-card p-4">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <i class="bi bi-cloud-arrow-up text-primary fs-4"></i>
+                            <h5 class="fw-bold mb-0">Upload Verification Document</h5>
+                        </div>
+
+                        <form asp-action="UploadKyc" method="post" enctype="multipart/form-data">
+                            @Html.AntiForgeryToken()
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                            <div class="mb-3">
+                                <label asp-for="DocumentType" class="form-label fw-semibold small"></label>
+                                <select asp-for="DocumentType" class="form-select">
+                                    <option value="Passport">Passport</option>
+                                    <option value="NationalIdentityCard">National Identity Card (SSN/ID)</option>
+                                    <option value="DriversLicense">Driver's License</option>
+                                    <option value="UtilityBill">Proof of Address (Utility Bill)</option>
+                                    <option value="BankStatement">Secondary Bank Statement</option>
+                                </select>
+                                <span asp-validation-for="DocumentType" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="DocumentNumber" class="form-label fw-semibold small"></label>
+                                <input asp-for="DocumentNumber" class="form-control" placeholder="e.g. P19824018" />
+                                <span asp-validation-for="DocumentNumber" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="File" class="form-label fw-semibold small"></label>
+                                <input asp-for="File" type="file" class="form-control" accept=".pdf,.png,.jpg,.jpeg" />
+                                <div class="text-muted" style="font-size: 0.75rem;">Supported formats: PDF, PNG, JPG (Max 10MB)</div>
+                                <span asp-validation-for="File" class="text-danger small"></span>
+                            </div>
+
+                            <div class="p-2 mb-3 rounded bg-light border small text-muted">
+                                <i class="bi bi-shield-check text-success me-1"></i>
+                                Documents are processed via automated OCR and staged for Amazon S3 encrypted storage.
+                            </div>
+
+                            <button type="submit" class="btn btn-wm-primary w-100">
+                                <i class="bi bi-upload me-1"></i> Submit KYC Document
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Existing Documents Table -->
+                <div class="col-lg-7">
+                    <div class="wm-card h-100">
+                        <div class="wm-card-header d-flex justify-content-between align-items-center">
+                            <span class="fw-bold"><i class="bi bi-file-earmark-lock text-success me-2"></i>Uploaded Verification Records</span>
+                            <span class="badge bg-secondary-subtle text-secondary">@existingDocs.Count Registered</span>
+                        </div>
+
+                        <div class="card-body p-0">
+                            @if (existingDocs.Any())
+                            {
+                                <div class="table-responsive">
+                                    <table class="table wm-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Document</th>
+                                                <th>Reference</th>
+                                                <th>Uploaded Date</th>
+                                                <th>Verification Status</th>
+                                                <th>Storage Target</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var doc in existingDocs)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <i class="bi bi-file-earmark-pdf-fill text-danger fs-4"></i>
+                                                            <div>
+                                                                <div class="fw-semibold small">@doc.FileName</div>
+                                                                <span class="text-muted" style="font-size: 0.72rem;">@doc.DocumentType</span>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="font-monospace small">@doc.DocumentNumber</td>
+                                                    <td class="small">@doc.UploadedAt.ToString("MMM dd, yyyy")</td>
+                                                    <td>
+                                                        @if (doc.Status == KycStatus.Verified)
+                                                        {
+                                                            <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                                <i class="bi bi-check2-circle me-1"></i> Verified
+                                                            </span>
+                                                        }
+                                                        else if (doc.Status == KycStatus.UnderVerification)
+                                                        {
+                                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                                                                <i class="bi bi-hourglass-split me-1"></i> In Review
+                                                            </span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge bg-danger-subtle text-danger">@doc.Status</span>
+                                                        }
+                                                    </td>
+                                                    <td class="small">
+                                                        <a asp-action="DownloadKycFile" asp-route-key="@doc.S3ObjectKey" target="_blank" class="badge bg-light text-primary border text-decoration-none" title="Download from S3: @doc.S3ObjectKey">
+                                                            <i class="bi bi-cloud-arrow-down text-primary me-1"></i> S3 Document
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="p-5 text-center text-muted">
+                                    <i class="bi bi-shield-x fs-2 text-warning mb-2 d-block"></i>
+                                    <div class="fw-bold text-dark">No KYC documents uploaded yet</div>
+                                    <div class="small">Upload your government ID or proof of address to verify your account.</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

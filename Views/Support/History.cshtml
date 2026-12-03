@@ -1,0 +1,90 @@
+@model List<SupportTicket>
+@{
+    ViewData["Title"] = "Support Ticket History & Audit Log";
+}
+
+<div class="container-fluid px-0">
+    <div class="row g-0">
+        <div class="col-lg-3 col-xl-2">
+            <partial name="_SupportSidebar" model="@("History")" />
+        </div>
+
+        <div class="col-lg-9 col-xl-10 p-4 p-lg-5">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+                <div>
+                    <h2 class="fw-bold mb-1">Ticket History & Audit Archive</h2>
+                    <div class="text-muted small">Historical log of resolved client inquiries, automated triage decisions, and agent responses.</div>
+                </div>
+                <a asp-action="Tickets" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Active Queue
+                </a>
+            </div>
+
+            <div class="wm-card">
+                <div class="card-body p-0">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table wm-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ticket Ref</th>
+                                        <th>Client Name</th>
+                                        <th>Subject & Classification</th>
+                                        <th>Resolution Date</th>
+                                        <th>Assigned Agent</th>
+                                        <th>AI Summary</th>
+                                        <th>Audit Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var ticket in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <span class="fw-bold font-monospace text-primary">@ticket.TicketNumber</span>
+                                                <div class="text-muted" style="font-size: 0.72rem;">Opened @ticket.CreatedAt.ToString("MMM dd")</div>
+                                            </td>
+                                            <td>
+                                                <div class="fw-semibold small">@ticket.CustomerName</div>
+                                                <span class="badge bg-secondary-subtle text-secondary" style="font-size: 0.65rem;">@ticket.CustomerTier</span>
+                                            </td>
+                                            <td>
+                                                <div class="fw-medium text-dark small">@ticket.Subject</div>
+                                                <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">@ticket.Category</span>
+                                            </td>
+                                            <td class="small">
+                                                @(ticket.UpdatedAt?.ToString("MMM dd, yyyy") ?? ticket.CreatedAt.ToString("MMM dd, yyyy"))
+                                            </td>
+                                            <td>
+                                                <span class="small fw-semibold text-dark">@ticket.AssignedAgentName</span>
+                                            </td>
+                                            <td class="small text-muted" style="max-width: 250px;">
+                                                <div class="text-truncate">
+                                                    @(ticket.AiInsight?.Summary ?? "Resolved inquiry")
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                    <i class="bi bi-shield-check me-1"></i> Closed & Audited
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="p-5 text-center text-muted">
+                            <i class="bi bi-clock-history fs-2 text-secondary mb-2 d-block"></i>
+                            <h5 class="fw-bold text-dark">No Archived Tickets</h5>
+                            <p class="small mb-0">Resolved tickets will automatically appear in this compliance audit archive.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

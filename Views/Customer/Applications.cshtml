@@ -1,0 +1,94 @@
+@model List<ProductApplication>
+@{
+    ViewData["Title"] = "My Banking Applications";
+}
+
+<div class="container-fluid px-0">
+    <div class="row g-0">
+        <div class="col-lg-3 col-xl-2">
+            <partial name="_CustomerSidebar" model="@("Applications")" />
+        </div>
+
+        <div class="col-lg-9 col-xl-10 p-4 p-lg-5">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+                <div>
+                    <h2 class="fw-bold mb-1">My Applications</h2>
+                    <div class="text-muted small">Track the underwriting and compliance review status of your credit facilities.</div>
+                </div>
+                <a asp-action="Products" class="btn btn-wm-emerald btn-sm">
+                    <i class="bi bi-plus-lg me-1"></i> Apply for New Product
+                </a>
+            </div>
+
+            <div class="wm-card">
+                <div class="card-body p-0">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table wm-table">
+                                <thead>
+                                    <tr>
+                                        <th>Application ID</th>
+                                        <th>Product Requested</th>
+                                        <th>Submission Date</th>
+                                        <th>Amount</th>
+                                        <th>Current Status</th>
+                                        <th>Underwriter Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var app in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <span class="fw-bold font-monospace text-primary">@app.ApplicationNumber</span>
+                                            </td>
+                                            <td>
+                                                <div class="fw-semibold">@(app.Product?.Name ?? "Banking Facility")</div>
+                                                <small class="text-muted">@(app.Product?.Category.ToString())</small>
+                                            </td>
+                                            <td>@app.ApplicationDate.ToString("MMM dd, yyyy")</td>
+                                            <td><span class="fw-bold">$@app.RequestedAmount.ToString("N2")</span></td>
+                                            <td>
+                                                @switch (app.Status)
+                                                {
+                                                    case ApplicationStatus.Approved:
+                                                        <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i> Approved</span>
+                                                        break;
+                                                    case ApplicationStatus.UnderReview:
+                                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle"><i class="bi bi-hourglass-split me-1"></i> Under Review</span>
+                                                        break;
+                                                    case ApplicationStatus.PendingKyc:
+                                                        <span class="badge bg-info-subtle text-info border border-info-subtle"><i class="bi bi-shield me-1"></i> Pending KYC</span>
+                                                        break;
+                                                    case ApplicationStatus.Rejected:
+                                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i> Rejected</span>
+                                                        break;
+                                                    default:
+                                                        <span class="badge bg-secondary-subtle text-secondary">@app.Status</span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td class="small text-muted">
+                                                @(string.IsNullOrEmpty(app.ReviewerNotes) ? "Standard underwriting queue" : app.ReviewerNotes)
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="p-5 text-center text-muted">
+                            <i class="bi bi-file-earmark-x fs-1 text-secondary mb-2 d-block"></i>
+                            <h5 class="fw-bold text-dark">No Applications Found</h5>
+                            <p class="small mb-3">You haven't submitted any banking product applications yet.</p>
+                            <a asp-action="Products" class="btn btn-wm-primary btn-sm">Browse Products</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

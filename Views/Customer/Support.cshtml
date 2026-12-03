@@ -1,0 +1,140 @@
+@model CustomerSupportViewModel
+@{
+    ViewData["Title"] = "Customer Support Requests";
+}
+
+<div class="container-fluid px-0">
+    <div class="row g-0">
+        <div class="col-lg-3 col-xl-2">
+            <partial name="_CustomerSidebar" model="@("Support")" />
+        </div>
+
+        <div class="col-lg-9 col-xl-10 p-4 p-lg-5">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+                <div>
+                    <h2 class="fw-bold mb-1">Support &amp; Assistance Center</h2>
+                    <div class="text-muted small">Submit a support request directly to our SHREE-SUPPORT operations desk and track status updates.</div>
+                </div>
+                <a asp-action="Dashboard" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <!-- Submit Support Request Form -->
+                <div class="col-lg-5">
+                    <div class="wm-card p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-chat-left-text-fill text-primary me-2"></i>New Support Request</h5>
+                        <form asp-action="Support" method="post">
+                            @Html.AntiForgeryToken()
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                            <div class="mb-3">
+                                <label asp-for="Subject" class="form-label fw-semibold small"></label>
+                                <input asp-for="Subject" class="form-control" placeholder="e.g. Wire transfer inquiry, Card limit question" />
+                                <span asp-validation-for="Subject" class="text-danger small"></span>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-sm-6">
+                                    <label asp-for="Category" class="form-label fw-semibold small"></label>
+                                    <select asp-for="Category" asp-items="Html.GetEnumSelectList<TicketCategory>()" class="form-select"></select>
+                                    <span asp-validation-for="Category" class="text-danger small"></span>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label asp-for="Priority" class="form-label fw-semibold small"></label>
+                                    <select asp-for="Priority" asp-items="Html.GetEnumSelectList<TicketPriority>()" class="form-select"></select>
+                                    <span asp-validation-for="Priority" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="Description" class="form-label fw-semibold small"></label>
+                                <textarea asp-for="Description" class="form-control" rows="5" placeholder="Describe your banking question or issue in detail..."></textarea>
+                                <span asp-validation-for="Description" class="text-danger small"></span>
+                            </div>
+
+                            <button type="submit" class="btn btn-wm-primary w-100">
+                                <i class="bi bi-send me-1"></i> Submit Support Ticket
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Submitted Support Tickets -->
+                <div class="col-lg-7">
+                    <div class="wm-card h-100">
+                        <div class="wm-card-header d-flex justify-content-between align-items-center">
+                            <span class="fw-bold"><i class="bi bi-ticket-detailed me-2 text-primary"></i>My Submitted Tickets</span>
+                            <span class="badge bg-light text-dark border">@Model.MyTickets.Count Total</span>
+                        </div>
+                        <div class="card-body p-0">
+                            @if (Model.MyTickets.Any())
+                            {
+                                <div class="table-responsive">
+                                    <table class="table wm-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Ticket Ref</th>
+                                                <th>Subject &amp; Category</th>
+                                                <th>Priority</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var ticket in Model.MyTickets)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <span class="fw-bold font-monospace text-primary">@ticket.TicketNumber</span>
+                                                        <div class="text-muted" style="font-size: 0.72rem;">@ticket.CreatedAt.ToString("MMM dd, yyyy")</div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="fw-medium text-dark small">@ticket.Subject</div>
+                                                        <span class="badge bg-light text-secondary border mt-1" style="font-size: 0.7rem;">@ticket.Category</span>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-light text-dark border">@ticket.Priority</span>
+                                                    </td>
+                                                    <td>
+                                                        @switch (ticket.Status)
+                                                        {
+                                                            case TicketStatus.Open:
+                                                                <span class="badge bg-info-subtle text-info border border-info-subtle">Open</span>
+                                                                break;
+                                                            case TicketStatus.InProgress:
+                                                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle">In Progress</span>
+                                                                break;
+                                                            case TicketStatus.Resolved:
+                                                                <span class="badge bg-success-subtle text-success border border-success-subtle">Resolved</span>
+                                                                break;
+                                                            default:
+                                                                <span class="badge bg-secondary">@ticket.Status</span>
+                                                                break;
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="p-5 text-center text-muted">
+                                    <i class="bi bi-inbox fs-1 text-secondary mb-2 d-block"></i>
+                                    <h6 class="fw-bold text-dark">No active tickets submitted yet</h6>
+                                    <p class="small mb-0">Submit a support request using the form to get assistance from our SHREE-SUPPORT team.</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,173 @@
+@model List<SupportTicket>
+@{
+    ViewData["Title"] = "Customer Tickets - SHREEAI Triage Queue";
+    var currentStatus = ViewBag.CurrentStatus as TicketStatus?;
+    var currentPriority = ViewBag.CurrentPriority as TicketPriority?;
+}
+
+<div class="container-fluid px-0">
+    <div class="row g-0">
+        <div class="col-lg-3 col-xl-2">
+            <partial name="_SupportSidebar" model="@("Tickets")" />
+        </div>
+
+        <div class="col-lg-9 col-xl-10 p-4 p-lg-5">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+                <div>
+                    <h2 class="fw-bold mb-1">Customer Support Tickets</h2>
+                    <div class="text-muted small">Manage client inquiries with real-time SHREEAI sentiment analysis and automated next actions.</div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-action="AiAssistant" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-robot me-1"></i> SHREEAI Workbench
+                    </a>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="wm-card p-3 mb-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="small fw-bold text-muted me-1">Status:</span>
+                        <a asp-action="Tickets" class="btn btn-sm @(!currentStatus.HasValue ? "btn-dark" : "btn-light border")">All</a>
+                        <a asp-action="Tickets" asp-route-status="@TicketStatus.Open" class="btn btn-sm @(currentStatus == TicketStatus.Open ? "btn-dark" : "btn-light border")">Open</a>
+                        <a asp-action="Tickets" asp-route-status="@TicketStatus.InProgress" class="btn btn-sm @(currentStatus == TicketStatus.InProgress ? "btn-dark" : "btn-light border")">In Progress</a>
+                        <a asp-action="Tickets" asp-route-status="@TicketStatus.Resolved" class="btn btn-sm @(currentStatus == TicketStatus.Resolved ? "btn-dark" : "btn-light border")">Resolved</a>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="small fw-bold text-muted me-1">Priority:</span>
+                        <a asp-action="Tickets" asp-route-priority="@TicketPriority.Critical" class="btn btn-sm @(currentPriority == TicketPriority.Critical ? "btn-danger" : "btn-outline-danger")">Critical</a>
+                        <a asp-action="Tickets" asp-route-priority="@TicketPriority.High" class="btn btn-sm @(currentPriority == TicketPriority.High ? "btn-warning" : "btn-outline-warning")">High</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tickets Table -->
+            <div class="wm-card">
+                <div class="card-body p-0">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table wm-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ticket Number</th>
+                                        <th>Client Profile</th>
+                                        <th>Subject &amp; Category</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Sentiment Score</th>
+                                        <th>SHREEAI Recommended Action</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var ticket in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <span class="fw-bold font-monospace text-primary">@ticket.TicketNumber</span>
+                                                <div class="text-muted" style="font-size: 0.72rem;">@ticket.CreatedAt.ToString("MMM dd, yyyy")</div>
+                                            </td>
+                                            <td>
+                                                <div class="fw-semibold small">@ticket.CustomerName</div>
+                                                <span class="badge bg-secondary-subtle text-secondary" style="font-size: 0.65rem;">@ticket.CustomerTier</span>
+                                                <div class="text-muted" style="font-size: 0.72rem;">@ticket.CustomerEmail</div>
+                                            </td>
+                                            <td>
+                                                <div class="fw-medium text-dark small" style="max-width: 250px;">
+                                                    @ticket.Subject
+                                                </div>
+                                                <span class="badge bg-light text-secondary border mt-1" style="font-size: 0.7rem;">@ticket.Category</span>
+                                            </td>
+                                            <td>
+                                                @switch (ticket.Priority)
+                                                {
+                                                    case TicketPriority.Critical:
+                                                        <span class="badge bg-danger">Critical</span>
+                                                        break;
+                                                    case TicketPriority.High:
+                                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">High</span>
+                                                        break;
+                                                    case TicketPriority.Medium:
+                                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Medium</span>
+                                                        break;
+                                                    default:
+                                                        <span class="badge bg-light text-secondary border">Low</span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td>
+                                                @switch (ticket.Status)
+                                                {
+                                                    case TicketStatus.Open:
+                                                        <span class="badge bg-info-subtle text-info border border-info-subtle">Open</span>
+                                                        break;
+                                                    case TicketStatus.InProgress:
+                                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">In Progress</span>
+                                                        break;
+                                                    case TicketStatus.Resolved:
+                                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Resolved</span>
+                                                        break;
+                                                    default:
+                                                        <span class="badge bg-secondary">@ticket.Status</span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (ticket.AiInsight != null)
+                                                {
+                                                    @switch (ticket.AiInsight.Sentiment)
+                                                    {
+                                                        case SentimentType.Urgent:
+                                                            <span class="badge badge-sentiment-urgent">Urgent (@ticket.AiInsight.SentimentScore%)</span>
+                                                            break;
+                                                        case SentimentType.Frustrated:
+                                                            <span class="badge badge-sentiment-frustrated">Frustrated (@ticket.AiInsight.SentimentScore%)</span>
+                                                            break;
+                                                        case SentimentType.Positive:
+                                                            <span class="badge badge-sentiment-positive">Positive (@ticket.AiInsight.SentimentScore%)</span>
+                                                            break;
+                                                        default:
+                                                            <span class="badge badge-sentiment-neutral">Neutral (@ticket.AiInsight.SentimentScore%)</span>
+                                                            break;
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted small">N/A</span>
+                                                }
+                                            </td>
+                                            <td class="small" style="max-width: 240px;">
+                                                @if (ticket.AiInsight != null)
+                                                {
+                                                    <div class="text-truncate text-secondary" title="@ticket.AiInsight.NextBestAction">
+                                                        @ticket.AiInsight.NextBestAction
+                                                    </div>
+                                                }
+                                            </td>
+                                            <td>
+                                                <a asp-action="TicketDetail" asp-route-id="@ticket.Id" class="btn btn-sm btn-wm-primary">
+                                                    Review &rarr;
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="p-5 text-center text-muted">
+                            <i class="bi bi-inbox fs-1 text-secondary mb-2 d-block"></i>
+                            <h5 class="fw-bold text-dark">No active tickets submitted yet</h5>
+                            <p class="small mb-0">When customers submit product applications, KYC documents, or support inquiries, their tickets will appear here dynamically.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

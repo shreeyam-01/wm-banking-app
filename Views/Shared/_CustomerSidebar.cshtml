@@ -1,0 +1,77 @@
+@model string
+
+<div class="wm-sidebar py-4 d-flex flex-column h-100">
+    <div class="px-3 pb-3 mb-2 border-bottom">
+        <div class="d-flex align-items-center gap-2">
+            <div class="rounded p-2 bg-primary bg-opacity-10 text-primary">
+                <i class="bi bi-wallet2 fs-5"></i>
+            </div>
+            <div>
+                <div class="fw-bold text-dark small text-uppercase">Customer Banking</div>
+                <div class="text-muted" style="font-size: 0.75rem;">Account Portal</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="wm-sidebar-title">Main Menu</div>
+    <nav class="nav flex-column mb-3">
+        <a class="wm-sidebar-link @(Model == "Dashboard" ? "active" : "")" asp-controller="Customer" asp-action="Dashboard">
+            <i class="bi bi-speedometer2"></i>
+            <span>Overview Dashboard</span>
+        </a>
+        <a class="wm-sidebar-link @(Model == "Transfer" ? "active" : "")" asp-controller="Customer" asp-action="Transfer">
+            <i class="bi bi-arrow-left-right"></i>
+            <span>Transfer Money</span>
+        </a>
+        <a class="wm-sidebar-link @(Model == "Transactions" ? "active" : "")" asp-controller="Customer" asp-action="Transactions">
+            <i class="bi bi-receipt"></i>
+            <span>Transactions</span>
+        </a>
+        <a class="wm-sidebar-link @(Model == "Profile" ? "active" : "")" asp-controller="Customer" asp-action="Profile">
+            <i class="bi bi-person-vcard"></i>
+            <span>My Profile</span>
+        </a>
+        <a class="wm-sidebar-link @(Model == "Products" ? "active" : "")" asp-controller="Customer" asp-action="Products">
+            <i class="bi bi-plus-circle"></i>
+            <span>Apply for Products</span>
+        </a>
+        <a class="wm-sidebar-link @(Model == "Applications" ? "active" : "")" asp-controller="Customer" asp-action="Applications">
+            <i class="bi bi-file-earmark-check"></i>
+            <span>My Applications</span>
+        </a>
+        <a class="wm-sidebar-link @(Model == "Kyc" ? "active" : "")" asp-controller="Customer" asp-action="Kyc">
+            <i class="bi bi-shield-check"></i>
+            <span>KYC Documents</span>
+        </a>
+        <a class="wm-sidebar-link @(Model == "Notifications" ? "active" : "")" asp-controller="Customer" asp-action="Notifications">
+            <i class="bi bi-bell"></i>
+            <span>Notifications</span>
+        </a>
+        <a class="wm-sidebar-link @(Model == "Support" ? "active" : "")" asp-controller="Customer" asp-action="Support">
+            <i class="bi bi-chat-dots"></i>
+            <span>Support Requests</span>
+        </a>
+    </nav>
+
+    <div class="wm-sidebar-title mt-2">Support & Assistance</div>
+    <nav class="nav flex-column mb-auto">
+        <a class="wm-sidebar-link" asp-controller="Support" asp-action="Dashboard">
+            <i class="bi bi-headset"></i>
+            <span>Support Agent Desk</span>
+        </a>
+        <a class="wm-sidebar-link" asp-controller="Home" asp-action="Security">
+            <i class="bi bi-shield-lock"></i>
+            <span>Security Center</span>
+        </a>
+    </nav>
+
+    <div class="p-3 mt-4 mx-3 rounded bg-light border">
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="bi bi-lock-fill text-success"></i>
+            <span class="small fw-bold">256-Bit SSL Protection</span>
+        </div>
+        <p class="mb-0 text-muted" style="font-size: 0.725rem;">
+            Your banking session is protected by enterprise session tokens and PBKDF2 encryption.
+        </p>
+    </div>
+</div>

@@ -1,0 +1,214 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - WM Secure Digital Banking</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 & Bootstrap Icons -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Custom Banking Design System -->
+    <link rel="stylesheet" href="~/css/banking.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark wm-navbar py-2">
+            <div class="container-fluid px-lg-4">
+                <a class="navbar-brand wm-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-shield-lock-fill text-success fs-4"></i>
+                    <span>WM BANKING</span>
+                    <span class="wm-brand-badge ms-1">DIGITAL SECURE</span>
+                </a>
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#wmNavbarContent" aria-controls="wmNavbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="wmNavbarContent">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link wm-nav-link" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door me-1"></i> Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wm-nav-link" asp-controller="Customer" asp-action="Products">
+                                <i class="bi bi-wallet2 me-1"></i> Banking Products
+                            </a>
+                        </li>
+
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link wm-nav-link dropdown-toggle text-info" href="#" id="customerPortalDrop" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle me-1"></i> Customer Portal
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark border-0 shadow" aria-labelledby="customerPortalDrop">
+                                    <li><a class="dropdown-item" asp-controller="Customer" asp-action="Dashboard"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Customer" asp-action="Transfer"><i class="bi bi-arrow-left-right me-2"></i> Transfer Money</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Customer" asp-action="Transactions"><i class="bi bi-receipt me-2"></i> Transactions</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Customer" asp-action="Profile"><i class="bi bi-person-vcard me-2"></i> My Profile</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Customer" asp-action="Products"><i class="bi bi-plus-circle me-2"></i> Apply for Products</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Customer" asp-action="Applications"><i class="bi bi-file-earmark-check me-2"></i> My Applications</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Customer" asp-action="Kyc"><i class="bi bi-shield-check me-2"></i> KYC Documents</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" asp-controller="Customer" asp-action="Notifications"><i class="bi bi-bell me-2"></i> Notifications</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Customer" asp-action="Support"><i class="bi bi-chat-dots me-2"></i> Support Requests</a></li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link wm-nav-link dropdown-toggle text-warning" href="#" id="supportPortalDrop" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-headset me-1"></i> Support Agent Desk
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark border-0 shadow" aria-labelledby="supportPortalDrop">
+                                    <li><a class="dropdown-item" asp-controller="Support" asp-action="Dashboard"><i class="bi bi-grid-1x2-fill me-2"></i> Agent Dashboard</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Support" asp-action="Tickets"><i class="bi bi-ticket-detailed me-2"></i> Customer Tickets</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Support" asp-action="AiAssistant"><i class="bi bi-robot me-2 text-info"></i> SHREEAI Assistant</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Support" asp-action="History"><i class="bi bi-clock-history me-2"></i> Ticket History</a></li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link wm-nav-link text-warning" asp-controller="Support" asp-action="Dashboard">
+                                    <i class="bi bi-headset me-1"></i> Support Agent Desk
+                                </a>
+                            </li>
+                        }
+
+                        <li class="nav-item">
+                            <a class="nav-link wm-nav-link" asp-controller="Home" asp-action="Security">
+                                <i class="bi bi-shield-shaded me-1"></i> Security
+                            </a>
+                        </li>
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                        <li class="nav-item">
+                            <a class="nav-link text-light py-1 px-2 rounded bg-secondary bg-opacity-25" href="/health" target="_blank" title="Verify Database and Application Health">
+                                <i class="bi bi-heart-pulse text-success me-1"></i>
+                                <span class="small">Health Check</span>
+                            </a>
+                        </li>
+
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            var currentUser = await UserManager.GetUserAsync(User);
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-white d-flex align-items-center gap-2" href="#" id="userMenuDrop" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <div class="rounded-circle bg-emerald text-white d-flex align-items-center justify-content-center" style="width:32px; height:32px; background-color: var(--wm-emerald);">
+                                        <i class="bi bi-person-fill"></i>
+                                    </div>
+                                    <span class="fw-semibold">@(currentUser?.FullName ?? User.Identity?.Name)</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="userMenuDrop">
+                                    <li class="px-3 py-2 bg-light border-bottom">
+                                        <div class="small text-muted">Signed in as</div>
+                                        <div class="fw-bold text-truncate">@User.Identity?.Name</div>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle mt-1">@(currentUser?.Tier ?? "Member")</span>
+                                    </li>
+                                    <li><a class="dropdown-item" asp-controller="Customer" asp-action="Dashboard"><i class="bi bi-speedometer2 me-2"></i> Customer Portal</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Support" asp-action="Dashboard"><i class="bi bi-headset me-2"></i> Support Agent Desk</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Customer" asp-action="Profile"><i class="bi bi-gear me-2"></i> Profile & Security</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                <i class="bi bi-box-arrow-right me-2"></i> Secure Logout
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="btn btn-outline-light btn-sm px-3" asp-controller="Account" asp-action="Login">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-wm-emerald btn-sm px-3" asp-controller="Account" asp-action="Register">
+                                    <i class="bi bi-person-plus me-1"></i> Open Account
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container-fluid px-0">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm d-flex align-items-center gap-2" role="alert">
+                    <i class="bi bi-check-circle-fill fs-5 text-success"></i>
+                    <div>@TempData["SuccessMessage"]</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm d-flex align-items-center gap-2" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
+                    <div>@TempData["ErrorMessage"]</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+        }
+
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="wm-footer mt-auto">
+        <div class="container-fluid px-lg-4">
+            <div class="row align-items-center g-3">
+                <div class="col-md-6 text-center text-md-start">
+                    <div class="d-flex align-items-center gap-2 justify-content-center justify-content-md-start">
+                        <i class="bi bi-shield-check text-success"></i>
+                        <span class="fw-semibold text-dark">WM Digital Banking Application</span>
+                        <span class="badge bg-light text-muted border">Protected</span>
+                    </div>
+                    <div class="small text-muted mt-1">&copy; 2026 WM Secure Digital Banking. 256-bit encryption &bull; SHREEAI Intelligence.</div>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <div class="d-flex gap-3 justify-content-center justify-content-md-end small">
+                        <a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted">Home</a>
+                        <a asp-controller="Customer" asp-action="Products" class="text-decoration-none text-muted">Products</a>
+                        <a asp-controller="Support" asp-action="Dashboard" class="text-decoration-none text-muted">Support Portal</a>
+                        <a asp-controller="Home" asp-action="Security" class="text-decoration-none text-muted">Security Architecture</a>
+                        <a href="/health" class="text-decoration-none text-success" target="_blank">System Health</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/banking.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

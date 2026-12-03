@@ -1,0 +1,73 @@
+@model List<BankingProduct>
+@{
+    ViewData["Title"] = "Banking Products Catalog";
+}
+
+<div class="container-fluid px-0">
+    <div class="row g-0">
+        <div class="col-lg-3 col-xl-2">
+            <partial name="_CustomerSidebar" model="@("Products")" />
+        </div>
+
+        <div class="col-lg-9 col-xl-10 p-4 p-lg-5">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+                <div>
+                    <h2 class="fw-bold mb-1">Banking Products & Credit Facilities</h2>
+                    <div class="text-muted small">Explore premier savings accounts, fixed deposit terms, cards, and loan products.</div>
+                </div>
+                <a asp-action="Applications" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-file-earmark-check me-1"></i> View My Applications
+                </a>
+            </div>
+
+            <div class="row g-4">
+                @foreach (var product in Model)
+                {
+                    <div class="col-md-6 col-xl-4">
+                        <div class="wm-card wm-card-hover h-100 d-flex flex-column p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="fw-bold mb-0">@product.Name</h5>
+                                @if (!string.IsNullOrWhiteSpace(product.BadgeText))
+                                {
+                                    <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">@product.BadgeText</span>
+                                }
+                            </div>
+                            <p class="text-muted small flex-grow-1">@product.Description</p>
+
+                            <div class="bg-light p-3 rounded-3 mb-3">
+                                <div class="d-flex justify-content-between align-items-baseline">
+                                    <span class="small text-muted">Annual Rate:</span>
+                                    <span class="fw-bold text-success fs-5">@product.InterestRate.ToString("0.00")% APY/APR</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-baseline mt-1 small">
+                                    <span class="text-muted">Min Deposit:</span>
+                                    <span class="fw-semibold text-dark">$@product.MinimumDeposit.ToString("N0")</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-baseline mt-1 small">
+                                    <span class="text-muted">Max Limit:</span>
+                                    <span class="fw-semibold text-dark">$@product.MaxLimit.ToString("N0")</span>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <span class="small text-uppercase fw-bold text-muted" style="font-size: 0.725rem;">Key Benefits:</span>
+                                <ul class="list-unstyled small mt-2 mb-0">
+                                    @foreach (var feature in product.Features.Split(';', StringSplitOptions.RemoveEmptyEntries))
+                                    {
+                                        <li class="mb-1 text-secondary">
+                                            <i class="bi bi-check2 text-success me-1"></i> @feature
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+
+                            <a asp-action="Apply" asp-route-id="@product.Id" class="btn btn-wm-primary w-100 mt-auto">
+                                <i class="bi bi-pencil-square me-1"></i> Apply Online
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

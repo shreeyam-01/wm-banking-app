@@ -1,0 +1,158 @@
+@model TransferViewModel
+@{
+    ViewData["Title"] = "Transfer Money";
+}
+
+<div class="container-fluid px-0">
+    <div class="row g-0">
+        <!-- Sidebar Navigation -->
+        <div class="col-lg-3 col-xl-2">
+            <partial name="_CustomerSidebar" model="@("Transfer")" />
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-9 col-xl-10 p-4 p-lg-5">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+                <div>
+                    <h2 class="fw-bold mb-1">Transfer Money</h2>
+                    <div class="text-muted small">Move funds securely to another digital banking account with instant settlement.</div>
+                </div>
+                <a asp-action="Transactions" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-clock-history me-1"></i> View Transaction History
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <!-- Transfer Form -->
+                <div class="col-lg-7">
+                    <div class="wm-card p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+                            <div>
+                                <span class="small text-muted text-uppercase fw-semibold">From Account</span>
+                                <div class="fw-bold fs-6 font-monospace text-dark">@Model.SenderAccountNumber</div>
+                            </div>
+                            <div class="text-end">
+                                <span class="small text-muted text-uppercase fw-semibold">Available Balance</span>
+                                <div class="fw-bold text-success fs-5">$@Model.AvailableBalance.ToString("N2")</div>
+                            </div>
+                        </div>
+
+                        <form asp-action="Transfer" method="post" id="transferForm">
+                            @Html.AntiForgeryToken()
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                            <div class="mb-3">
+                                <label asp-for="RecipientAccountNumber" class="form-label fw-semibold small"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-person-badge"></i></span>
+                                    <input asp-for="RecipientAccountNumber" class="form-control font-monospace" placeholder="e.g. 9012-3456-7890" autofocus />
+                                </div>
+                                <span asp-validation-for="RecipientAccountNumber" class="text-danger small"></span>
+                                <div class="form-text small text-muted">
+                                    Enter the 12-digit account number of the recipient.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Amount" class="form-label fw-semibold small"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">$</span>
+                                    <input asp-for="Amount" class="form-control fw-bold fs-5 text-dark" placeholder="0.00" type="number" step="0.01" min="0.01" max="@Model.AvailableBalance" />
+                                </div>
+                                <span asp-validation-for="Amount" class="text-danger small"></span>
+                                <div class="d-flex gap-2 mt-2">
+                                    <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="setTransferAmount(50)">$50</button>
+                                    <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="setTransferAmount(250)">$250</button>
+                                    <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="setTransferAmount(1000)">$1,000</button>
+                                    <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="setTransferAmount(5000)">$5,000</button>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="Description" class="form-label fw-semibold small"></label>
+                                <input asp-for="Description" class="form-control" placeholder="e.g. Shared expenses, invoice payment, rent..." />
+                                <span asp-validation-for="Description" class="text-danger small"></span>
+                            </div>
+
+                            <div class="p-3 mb-4 rounded-3 bg-light border small">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <i class="bi bi-shield-check text-success"></i>
+                                    <strong>Instant Internal Settlement Guarantee</strong>
+                                </div>
+                                <p class="text-muted mb-0" style="font-size: 0.8rem;">
+                                    Transfers to WM accounts settle immediately in real-time. Debits are finalized under digital banking transaction audit protocols.
+                                </p>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-wm-primary px-4">
+                                    <i class="bi bi-arrow-right-circle me-1"></i> Confirm & Transfer
+                                </button>
+                                <a asp-action="Dashboard" class="btn btn-outline-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right Column: Demo Help & Security Information -->
+                <div class="col-lg-5">
+                    <!-- Demo Recipient Quick Card -->
+                    <div class="card border border-warning-subtle bg-warning bg-opacity-10 p-3 rounded-4 mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-person-fill-check text-warning fs-5"></i>
+                            <strong class="small text-dark">Pre-Seeded Demo Recipient:</strong>
+                        </div>
+                        <p class="text-muted small mb-2">
+                            You can transfer to the pre-seeded internal customer to observe reciprocal credit transactions and real-time balance updates:
+                        </p>
+                        <div class="bg-white p-3 rounded-3 border small">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong>Himal Everest</strong>
+                                <button type="button" class="btn btn-sm btn-outline-primary py-0" onclick="fillRecipient('9012-3456-7890', 'Consulting Services')">
+                                    Use Account
+                                </button>
+                            </div>
+                            <div class="text-muted">Account: <code class="fw-bold">9012-3456-7890</code></div>
+                            <div class="text-muted" style="font-size: 0.75rem;">Tier: Standard &bull; Email: himal@wmbanking.com</div>
+                        </div>
+                    </div>
+
+                    <!-- Transfer Rules Card -->
+                    <div class="wm-card p-4">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-info-circle text-primary me-2"></i>Transfer Validation Rules</h6>
+                        <ul class="list-unstyled small mb-0 d-flex flex-column gap-2 text-secondary">
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                                <span>Amount must be greater than $0.00 and cannot exceed available balance.</span>
+                            </li>
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                                <span>Transfers to your own account number are automatically prevented.</span>
+                            </li>
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                                <span>Internal recipients receive an automated credit transaction and notifications.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function setTransferAmount(amount) {
+            document.getElementById('Amount').value = amount.toFixed(2);
+        }
+
+        function fillRecipient(accountNumber, desc) {
+            document.getElementById('RecipientAccountNumber').value = accountNumber;
+            if (desc && !document.getElementById('Description').value) {
+                document.getElementById('Description').value = desc;
+            }
+        }
+    </script>
+}
