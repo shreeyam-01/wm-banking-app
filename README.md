@@ -1,184 +1,221 @@
-# Secure Digital Banking Application with AI-Powered Customer Support Assistant
+# WM Secure Digital Banking Application with AI-Powered Support Assistant
 
-A secure digital banking web application built with **ASP.NET Core MVC (.NET 9)**, **Entity Framework Core 9**, and **SQLite**, designed as a technical prototype for WM.
-
-> 🤖 **Working with ChatGPT or an AI Assistant?**
-> A ready-to-copy context file has been prepared specifically for feeding into ChatGPT: **[`CHATGPT_CONTEXT.md`](file:///d:/WM_BANKING_PROJECT/CHATGPT_CONTEXT.md)**. It includes project goals, architectural constraints, test credentials, file inventory, and a suggested continuation prompt.
+A production-ready, full-stack secure digital banking portal and support desk ecosystem built for mentor review. The application provides customer banking workflows, role-based identity management, dynamic support ticket triage, and live AWS cloud integrations with graceful local fallbacks.
 
 ---
 
-## 🏛️ Architecture Overview
+## 1. Project Overview & Comprehensive Change History
 
-The application is structured using a clean, maintainable Model-View-Controller (MVC) architecture with modular separation of concerns:
+- **Project Name:** WM Secure Digital Banking Application with AI-Powered Support Assistant
+- **Overview:** A full-stack ASP.NET Core 9.0 MVC digital banking platform combining a Customer Banking Portal and an AI-augmented Support Agent Desk. It features dynamic support ticket submission and triage, double-entry ledger transfers, product applications, KYC document management, identity security, and live AWS service integrations.
 
-- **Customer Banking Portal:** Self-service digital banking interface featuring account enrollment, product application workflows, KYC document management, and customer notifications.
-- **Support Agent AI Dashboard:** AI-augmented customer support desk providing real-time sentiment scoring, automated ticket summarization, agent response generation, and next-best-action recommendations.
-- **Security & Identity Foundation:** Built on ASP.NET Core Identity with cryptographic salted password hashing (PBKDF2), CSRF protection, and role-based access control.
-- **Cloud-Ready Interfaces:** Structured configuration placeholders ready for seamless integration with **Amazon S3** (KYC storage), **Amazon Bedrock** (LLM inference), and **Amazon SES** (notifications) without hardcoded secrets.
+### Comprehensive Chronology of Changes (Up to Live Deployment)
+
+- **Phase 1 (Core Engine & Identity):**
+  - Implemented ASP.NET Core Identity with PBKDF2 salted password hashing, role-based access control (`Customer`, `SupportAgent`, `Administrator`), CSRF anti-forgery token validation, and strict cookie security (`SameSite=Strict`, `HttpOnly`, 5-attempt / 15-minute lockout enforcement).
+  - Built customer portals for balance tracking, funds transfer, product applications, KYC verification, notifications, and support ticket submission.
+- **Phase 2 (Banking Ledger & Workflows):**
+  - Engineered atomic double-entry transaction processing (debit/credit) via the `Transaction` entity and `BankingService`.
+  - Added real-time account balance updates, transaction statement ledger generation (`/Customer/Transactions`), and product application origination (`/Customer/Products`, `/Customer/Apply`, `/Customer/Applications`).
+- **Phase 3 (AWS Cloud Integration & Fallbacks):**
+  - Integrated official AWS SDKs for .NET services:
+    - **Amazon S3 (`wm-banking-kyc-shreeyam`):** Uploads KYC documents directly to S3 and generates 15-minute presigned URLs for support agent viewing; falls back to local encrypted/disk storage (`wwwroot/uploads/kyc`) if AWS is unreachable.
+    - **Amazon Bedrock (Claude 3 Haiku):** Performs ticket summarization, sentiment scoring (0-100), suggested response drafting, and next-best action recommendations; falls back to deterministic local AI triage (`AiAssistantService`) if AWS credentials or services are unavailable.
+    - **Amazon SES:** Sends transactional HTML and plain-text email notifications for money transfers, KYC updates, and support ticket replies; falls back to local log simulation when sandboxed or unconfigured.
+- **Phase 4 (Visual Refactoring & UX Cleanup):**
+  - Replaced generic AI-templated UI elements with a clean, realistic fintech aesthetic (`wwwroot/css/banking.css`, `wwwroot/js/banking.js`).
+  - Integrated local project branding (`namaste.png`).
+  - Standardized agent naming (`SHREEAI` assistant and `SHREE-SUPPORT` agent) and customer personas (Shreeyam Acharya, Himal Everest, Nadi Karnali, Taal Phewa).
+  - Removed hardcoded static pre-filled ticket data in favor of dynamic user-submitted tickets.
+- **Phase 5 (Production Hardening & Live Cloud Deployment):**
+  - Secured project credentials by stripping raw AWS keys from `appsettings.json` (replacing them with placeholder strings) and adding `.gitignore` rules to exclude `appsettings.json` and `appsettings.Development.json` from Git tracking.
+  - Created a multi-stage `Dockerfile` targeting .NET 9 (`ASPNETCORE_URLS=http://+:8080`) and `.dockerignore` excluding `bin`, `obj`, `.git`, and `.vs`.
+  - Enabled automatic startup database initialization and seeding in `DbInitializer.cs` when SQLite tables do not exist.
+  - Deployed to a Render.com web service with environment variable secret injection (`AwsSettings__*`), making the application accessible 24/7 via public HTTPS.
 
 ---
 
-## 🛠️ Technology Stack
+## 2. Technology Stack
 
-| Component | Technology | Version |
+| Component | Technology | Version / Configuration |
 | :--- | :--- | :--- |
-| **Framework** | ASP.NET Core MVC | .NET 9.0 (C# 13) |
-| **Data Access** | Entity Framework Core | 9.0.2 |
-| **Database** | SQLite (Local Development) | 3.x (`wm_banking.db`) |
-| **Security / Auth** | ASP.NET Core Identity | 9.0.2 (PBKDF2 with HMAC-SHA256/512) |
-| **UI Framework** | Bootstrap 5.3 & Bootstrap Icons | 5.3.3 / 1.11.3 |
-| **Diagnostics** | ASP.NET Core Health Checks | 9.0.2 |
-| **AWS Cloud (Phase 3)** | Amazon S3, Bedrock (Claude 3), SES | AWSSDK (S3, Bedrock, SimpleEmail) |
+| **Framework** | ASP.NET Core MVC | .NET 9.0 (C#) |
+| **Database & ORM** | Entity Framework Core with SQLite | EF Core 9.0.2 (`wm_banking.db`) |
+| **Security & Auth** | ASP.NET Core Identity | 9.0.2 (PBKDF2 salted hashing, CSRF Anti-Forgery Tokens, `SameSite=Strict` cookies, 5-attempt / 15-minute lockout) |
+| **AWS Cloud SDKs (.NET 9)** | Amazon S3, Bedrock Runtime, Simple Email | `AWSSDK.S3` v4.1.2.1, `AWSSDK.BedrockRuntime` v4.1.1, `AWSSDK.SimpleEmail` v4.1.0.2 |
+| **Frontend** | Razor Views, Bootstrap 5, Custom CSS/JS | `wwwroot/css/banking.css`, `wwwroot/js/banking.js` |
+| **Health Monitoring** | EF Core Health Checks | `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` 9.0.2 (`/health`, `/health/ready`) |
+| **Containerization & Hosting** | Docker & Render.com | Multi-stage Docker (`mcr.microsoft.com/dotnet/sdk:9.0` / `mcr.microsoft.com/dotnet/aspnet:9.0`), Render.com Free Web Service |
 
 ---
 
-## 🚀 Running the Application
+## 3. System Architecture & Workflow Diagram
 
-### Prerequisites
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) installed on your system.
+```text
++-------------------------------------------------------------------------+
+|                            CLIENT LAYER                                 |
+|   [ Web Browsers / Mentors ] ----> HTTPS / Port 8080 (Render / Docker)  |
++------------------------------------+------------------------------------+
+                                     |
+                                     v
++-------------------------------------------------------------------------+
+|                       ASP.NET CORE 9 MVC APP                            |
+|                                                                         |
+|   +-----------------------+           +-----------------------------+   |
+|   |  Customer Controller  |           |     Support Controller      |   |
+|   |   - Dashboard         |           |   - Ticket Queue & SLA      |   |
+|   |   - Money Transfer    |           |   - Presigned S3 Viewer     |   |
+|   |   - Product Discovery |           |   - SHREEAI Workbench       |   |
+|   +-----------+-----------+           +--------------+--------------+   |
+|               |                                      |                  |
+|               v                                      v                  |
+|   +-----------------------------------------------------------------+   |
+|   |              CORE SERVICES & IDENTITY SECURITY                  |   |
+|   |   - BankingService          - SupportTicketService              |   |
+|   |   - IdentityDbContext       - PBKDF2 Hashing / Cookies / CSRF   |   |
+|   +-----------+--------------------------------------+--------------+   |
++---------------+--------------------------------------+------------------+
+                |                                      |
+                v                                      v
++-------------------------------+   +-------------------------------------+
+|      PERSISTENCE LAYER        |   |         AWS CLOUD INTEGRATIONS      |
+|                               |   |                                     |
+|  EF Core 9 + SQLite           |   |  Amazon S3                          |
+|  (`wm_banking.db`)            |   |   - Presigned KYC URLs (15 min)     |
+|                               |   |  Amazon Bedrock                     |
+|  - Users & Roles              |   |   - Claude 3 Haiku (SHREEAI Triage) |
+|  - Double-Entry Ledger        |   |  Amazon SES                         |
+|  - Support Tickets & Products |   |   - Transaction & Ticket Emails     |
++-------------------------------+   +-------------------------------------+
+```
 
-### Exact Run Commands
+---
+
+## 4. Detailed Project Structure
+
+```text
+WM_BANKING_PROJECT/
+├── Configuration/
+│   ├── AwsIntegrationOptions.cs
+│   └── AwsSettings.cs
+├── Controllers/
+│   ├── AccountController.cs
+│   ├── CustomerController.cs
+│   ├── HealthController.cs
+│   ├── HomeController.cs
+│   └── SupportController.cs
+├── Data/
+│   ├── BankingDbContext.cs
+│   └── DbInitializer.cs
+├── Models/
+│   ├── ApplicationUser.cs
+│   ├── BankingProduct.cs
+│   ├── CustomerNotification.cs
+│   ├── KycDocument.cs
+│   ├── ProductApplication.cs
+│   ├── SupportTicket.cs
+│   ├── TicketAiInsight.cs
+│   └── Transaction.cs
+├── Properties/
+│   └── launchSettings.json
+├── Services/
+│   ├── AiAssistantService.cs / IAiAssistantService.cs
+│   ├── BankingService.cs / IBankingService.cs
+│   ├── BedrockAiAssistantService.cs
+│   ├── S3StorageService.cs / IS3StorageService.cs
+│   ├── SesEmailService.cs / ISesEmailService.cs
+│   └── SupportTicketService.cs / ISupportTicketService.cs
+├── ViewModels/
+│   ├── AccountViewModels.cs
+│   ├── CustomerViewModels.cs
+│   └── SupportViewModels.cs
+├── Views/
+│   ├── Account/ (AccessDenied, Login, Register)
+│   ├── Customer/ (Applications, Apply, Dashboard, Kyc, Notifications, Products, Profile, Support, Transactions, Transfer)
+│   ├── Home/ (Index, Privacy, Security)
+│   ├── Shared/ (Error, _CustomerSidebar, _Layout, _SupportSidebar, _ValidationScriptsPartial)
+│   └── Support/ (AiAssistant, Dashboard, History, TicketDetail, Tickets)
+├── wwwroot/ (css/, images/, js/, lib/, uploads/, namaste.png)
+├── .dockerignore
+├── .gitignore
+├── appsettings.json              (Contains placeholder keys only)
+├── Dockerfile
+├── Program.cs
+└── WmBankingApp.csproj
+```
+
+---
+
+## 5. Pre-Seeded Accounts & Demo Credentials
+
+On startup, `DbInitializer.SeedAsync` creates the SQLite schema if tables do not exist and seeds the following standardized accounts (standard password pattern: `name123`), along with 5 banking products and 4 initial ledger transactions:
+
+| Account Holder / Agent | Role | Email | Password | Account Number / ID | Tier & Starting Balance |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Shreeyam Acharya | `Customer` | `shreeyam@wmbanking.com` | `shreeyam123` | `4820-9182-7364` (`WM-CUST-90210`) | Platinum Wealth (`$42,850.75`) |
+| Himal Everest | `Customer` | `himal@wmbanking.com` | `himal123` | `9012-3456-7890` (`WM-CUST-11840`) | Standard (`$12,500.00`) |
+| Nadi Karnali | `Customer` | `nadi@wmbanking.com` | `nadi123` | `5531-8290-4102` (`WM-CUST-44120`) | Gold Business (`$28,400.00`) |
+| Taal Phewa | `Customer` | `taal@wmbanking.com` | `taal123` | `6194-2058-3317` (`WM-CUST-77402`) | Platinum Wealth (`$65,200.00`) |
+| SHREE-SUPPORT | `SupportAgent` | `shree-support@wmbanking.com` | `shree-support123` | `AGENT-INTERNAL` (`WM-AGENT-001`) | Internal Support Agent Desk (`$0.00`) |
+
+---
+
+## 6. Running the Application Locally
+
+### Terminal Execution (.NET 9 CLI)
+
+1. Restore NuGet dependencies:
+   ```powershell
+   dotnet restore
+   ```
+2. Build the application:
+   ```powershell
+   dotnet build
+   ```
+3. Run the application with the HTTP launch profile:
+   ```powershell
+   dotnet run --launch-profile http
+   ```
+4. Open a browser and navigate to `http://localhost:5237` (diagnostic endpoints are available at `/health` and `/health/ready`).
+
+### Managing Local AWS Credentials (.NET User Secrets)
+
+Because `appsettings.json` stores dummy placeholder credentials (`YOUR_AWS_ACCESS_KEY_ID_HERE` and `YOUR_AWS_SECRET_ACCESS_KEY_HERE`) and is excluded from Git tracking via `.gitignore`, set local AWS credentials securely using .NET User Secrets:
 
 ```powershell
-# 1. Restore NuGet packages
-dotnet restore
-
-# 2. Build the project
-dotnet build
-
-# 3. Run the application
-dotnet run --launch-profile http
+dotnet user-secrets init
+dotnet user-secrets set "AwsSettings:AccessKey" "YOUR_ACCESS_KEY"
+dotnet user-secrets set "AwsSettings:SecretKey" "YOUR_SECRET_KEY"
 ```
 
-Open your browser and navigate to:
+### Docker Container Execution
+
+Build and run the containerized application locally on port `8080`:
+
+```powershell
+docker build -t wm-banking-app .
+docker run -p 8080:8080 -e AwsSettings__AccessKey="YOUR_KEY" -e AwsSettings__SecretKey="YOUR_SECRET" wm-banking-app
 ```
-http://localhost:5237
-```
-*(Or `https://localhost:7053` if running under the HTTPS profile)*
+
+Access the containerized application at `http://localhost:8080`.
 
 ---
 
-## 🔑 Pre-Seeded Demo Credentials
+## 7. Production Cloud Deployment Details
 
-The database seeds automatically upon startup with initial accounts and tickets. You can use the quick login buttons on the homepage/login page, or enter credentials manually:
+- **Hosting Platform:** Render.com Free Web Service running a multi-stage Docker build (`Dockerfile`).
+- **Build & Runtime Images:**
+  - Build stage: `mcr.microsoft.com/dotnet/sdk:9.0` (restores and publishes `WmBankingApp.csproj` in `Release` configuration).
+  - Runtime stage: `mcr.microsoft.com/dotnet/aspnet:9.0` (exposes port `8080` with `ASPNETCORE_URLS=http://+:8080`).
+- **Startup Database Provisioning:** When the container starts without an existing SQLite database, `DbInitializer.SeedAsync` creates all Identity and banking tables via Entity Framework Core (`EnsureCreatedAsync` and `Transactions` table verification) and seeds the demo accounts, banking products, and initial transactions automatically.
+- **Cloud Environment Variable Key Mappings:**
 
-### 1. Customer Portal Account
-- **Email:** `alex.morgan@wmbanking.com`
-- **Password:** `SecureBanking@2026!`
-- **Tier:** Platinum Wealth
-- **Customer ID:** `WM-CUST-90210`
-- **Account Number:** `4820-9182-7364`
-
-### 2. Support Agent Desk Account
-- **Email:** `agent.sarah@wmbanking.com`
-- **Password:** `AgentSecure@2026!`
-- **Role:** SupportAgent (Senior Triage Lead)
-- **Agent ID:** `WM-AGENT-004`
-
----
-
-## 📁 Project Directory Structure
-
-```
-D:\WM_BANKING_PROJECT
-├── Configuration/
-│   └── AwsIntegrationOptions.cs      # Settings models for S3, Bedrock, and SES
-├── Controllers/
-│   ├── AccountController.cs          # Register, Login, Logout, Demo Logins
-│   ├── CustomerController.cs         # Dashboard, Profile, Products, Applications, KYC, Notifications
-│   ├── HealthController.cs           # Database health-check diagnostic API
-│   ├── HomeController.cs             # Public landing page, Security architecture
-│   └── SupportController.cs          # Support Dashboard, Tickets, AI Assistant, History
-├── Data/
-│   ├── BankingDbContext.cs           # EF Core IdentityDbContext with custom entity DbSets
-│   └── DbInitializer.cs              # Automatic DB schema creation & seed data
-├── Models/
-│   ├── ApplicationUser.cs            # IdentityUser extension with banking fields
-│   ├── BankingProduct.cs             # Product definitions (Savings, CD, Checking, Loans)
-│   ├── CustomerNotification.cs       # Customer activity & security notifications
-│   ├── KycDocument.cs                # KYC records with S3 bucket key placeholders
-│   ├── ProductApplication.cs         # Credit and product applications
-│   ├── SupportTicket.cs              # Inquiries with priorities and status tracking
-│   └── TicketAiInsight.cs            # AI intelligence entity (Summary, Sentiment, Next Best Action)
-├── Services/
-│   ├── BankingService.cs             # Product, application, and KYC domain logic
-│   ├── IBankingService.cs
-│   ├── SupportTicketService.cs       # Ticket retrieval, status updates, metrics
-│   ├── ISupportTicketService.cs
-│   ├── AiAssistantService.cs         # AI triage engine (placeholder for Amazon Bedrock)
-│   └── IAiAssistantService.cs
-├── ViewModels/
-│   ├── AccountViewModels.cs          # RegisterViewModel, LoginViewModel
-│   ├── CustomerViewModels.cs         # CustomerDashboard, Profile, Apply, Kyc
-│   └── SupportViewModels.cs          # SupportDashboard, TicketDetail, AiAssistant
-├── Views/
-│   ├── Account/                      # Register, Login, AccessDenied
-│   ├── Customer/                     # Dashboard, Profile, Products, Apply, Applications, Kyc, Notifications
-│   ├── Home/                         # Index (Landing page), Security overview
-│   ├── Shared/                       # _Layout, _CustomerSidebar, _SupportSidebar
-│   └── Support/                      # Dashboard, Tickets, TicketDetail (AI Panel), AiAssistant, History
-├── wwwroot/
-│   ├── css/
-│   │   ├── banking.css               # Modern banking design system tokens & AI cards
-│   │   └── site.css
-│   └── js/
-│       └── banking.js                # AI copy response, toast alerts, credential helpers
-├── appsettings.json                  # SQLite connection string & AWS options
-├── Program.cs                        # Middleware pipeline, DI registration, seed trigger
-└── WmBankingApp.csproj               # .NET 9 project file with EF Core packages
-```
-
----
-
-## 📄 Implemented Pages & Features
-
-### 1. Customer Banking Portal (`/Customer`)
-- **Registration (`/Account/Register`):** Full identity enrollment with password strength validation and terms agreement.
-- **Login (`/Account/Login`):** Authenticates via ASP.NET Core Identity with lockout protection and quick reviewer fill helpers.
-- **Customer Dashboard (`/Customer/Dashboard`):** Financial summary card, balance overview, quick transfer links, recent transactions widget, recent applications, KYC badge, unread alerts, and product recommendations.
-- **Transfer Money (`/Customer/Transfer`):** Secure internal money transfer workflow with recipient validation, balance checks, self-transfer prevention, and real-time reciprocal credits.
-- **Transactions History (`/Customer/Transactions`):** Complete statement ledger displaying Date, Reference, Description, Counterparty, Debit/Credit badge, Amount, and Balance After.
-- **My Profile (`/Customer/Profile`):** Displays account identifiers (Customer ID, Account Number, Tier), contact details, and security controls.
-- **Banking Products (`/Customer/Products`):** Interactive product catalog (High-Yield Savings, Checking, Fixed CD, Credit Cards, Commercial Loans).
-- **Apply for Products (`/Customer/Apply?id={id}`):** Income, requested amount, employment, and purpose submission form.
-- **My Applications (`/Customer/Applications`):** Status tracking table (Submitted, Under Review, Approved, Rejected).
-- **KYC Documents (`/Customer/Kyc`):** Document upload interface with format verification; shows existing verified credentials and S3 staging keys.
-- **Notifications (`/Customer/Notifications`):** Multi-channel inbox with unread badges, timestamps, and mark-as-read actions.
-
-### 2. Support Agent Dashboard (`/Support`)
-- **Dashboard (`/Support/Dashboard`):** Operational metrics (Total, Open, Critical/High counts, AI Confidence, Sentiment Average), SLA critical alerts, and live triage feed.
-- **Customer Tickets (`/Support/Tickets`):** Filterable ticket table with priority tags, client tier badges, sentiment indicators, and quick action links.
-- **Ticket Detail & AI Assistant Panel (`/Support/TicketDetail/{id}`):**
-  - **Ticket Summary:** AI-condensed overview of the inquiry.
-  - **Customer Sentiment:** Gauge showing emotional tone and score index (0–100).
-  - **Suggested Response:** Pre-drafted response with one-click **"Copy to Clipboard"** functionality.
-  - **Next Best Action:** Prescribed operational recommendation (e.g. wire trace, card lock, fee credit).
-  - **Workflow Actions:** Status transition buttons (Mark In Progress, Mark Resolved).
-- **AI Assistant Workbench (`/Support/AiAssistant`):** Interactive workbench to test AI triage scenarios on arbitrary inputs or pre-configured banking scenarios.
-- **Ticket History (`/Support/History`):** Archive of resolved and closed tickets with compliance audit trails.
-
-### 3. Diagnostics & Health Check
-- **`/health`:** JSON diagnostic report showing database connectivity (`canConnect: true`), record counts, and AWS staging statuses.
-- **`/health/ready`:** Standard ASP.NET Core EF Core SQLite health check endpoint.
-
----
-
-## 🔒 Security Practices Enforced
-
-1. **No Plain-Text Passwords:** Uses ASP.NET Core Identity's `PasswordHasher<T>` utilizing PBKDF2 with SHA-256/SHA-512 salted hashing.
-2. **Zero Secrets in Code:** Configuration is abstracted into `appsettings.json` and Options classes.
-3. **Server-Side Validation:** All forms use strongly-typed Data Annotations and validate `ModelState`.
-4. **CSRF Protection:** State-changing endpoints are protected by `[ValidateAntiForgeryToken]` and SameSite=Strict cookies.
-5. **Brute-Force Lockout:** Configured with 5 maximum failed access attempts and a 15-minute lockout window.
-6. **Role Isolation:** Segmented roles (`Customer`, `SupportAgent`, `Administrator`) with authorization checks.
-
----
-
-## 🔮 Remaining Implementation (Future Stages)
-
-As instructed, external AWS cloud services are intentionally not integrated in this initial phase. The groundwork is prepared for subsequent stages:
-
-1. **Amazon S3 Integration:** Implement `IS3StorageService` to upload KYC PDFs/images directly to S3 bucket `wm-banking-kyc-shreeyam` with presigned download URLs.
-2. **Amazon Bedrock Integration:** Replace `AiAssistantService` placeholder simulation with the AWS Bedrock Runtime SDK calling Claude 3 Sonnet (`anthropic.claude-3-sonnet-20240229-v1:0`) for real-time prompt inference.
-3. **Amazon SES Integration:** Implement `ISesEmailService` to dispatch automated emails for application status updates, security login alerts, and agent replies.
-4. **Entity Relationships Deepening:** Add transaction ledgers, monthly statement generation, and internal audit log tables.
+| Environment Variable | Purpose |
+| :--- | :--- |
+| `AwsSettings__AccessKey` | AWS IAM Access Key ID injected at runtime |
+| `AwsSettings__SecretKey` | AWS IAM Secret Access Key injected at runtime |
+| `AwsSettings__Region` | Default AWS region (e.g., `us-east-1`) |
+| `AwsSettings__S3__BucketName` | Target S3 bucket for KYC documents (`wm-banking-kyc-shreeyam`) |
+| `AwsSettings__S3__Enabled` | Enables or disables live Amazon S3 integration (`true` / `false`) |
+| `AwsSettings__Bedrock__Enabled` | Enables or disables live Amazon Bedrock Claude 3 triage (`true` / `false`) |
+| `AwsSettings__Ses__Enabled` | Enables or disables live Amazon SES email dispatch (`true` / `false`) |
